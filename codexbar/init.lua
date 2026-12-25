@@ -4,6 +4,7 @@ local selection_file
 local snapshot_file
 local selection
 local last_refresh = 0
+local last_render_minute = -1
 local selected = ""
 
 local PROVIDER_ICONS = {
@@ -71,12 +72,25 @@ local function split_tsv(line)
   return values
 end
 
-local function normalized_rows(json)
+local function local_utc_offset(now)
+  local zone = os.date("%z", now)
+  if type(zone) ~= "string" then return 0 end
+  local sign = zone:sub(1, 1) == "-" and -1 or 1
+  local hours = tonumber(zone:sub(2, 3)) or 0
+  local minutes = tonumber(zone:sub(4, 5)) or 0
+  return sign * (hours * 3600 + minutes * 60)
+end
+
+local function normalized_rows(json, now)
   local jq = settings.jq_path
   if not jq then return nil end
+  now = now or os.time()
   local input_file = context.cache_dir .. "/normalize.json"
   if not write_file(input_file, json) then return nil end
-  local command = shell_quote(jq) .. " -r -f " .. shell_quote(context.package_dir .. "/usage.jq") .. " " .. shell_quote(input_file)
+  local command = shell_quote(jq) .. " -r -f " .. shell_quote(context.package_dir .. "/usage.jq")
+    .. " --argjson now " .. tostring(now)
+    .. " --argjson offset " .. tostring(local_utc_offset(now))
+    .. " " .. shell_quote(input_file)
   local result = capture(command)
   os.remove(input_file)
   if not result or result == "" then return nil end
@@ -130,6 +144,7 @@ local function render(rows, advance)
   write_file(selection_file, selected .. "\n")
   item.state = row[4]
   item.content = content_for(row[1], row[2], row[3])
+  last_render_minute = math.floor(os.time() / 60)
   return { { id = item.id, state = item.state, content = item.content, visible = true } }
 end
 
@@ -147,16 +162,25 @@ local function refresh(force)
   local now = os.time()
   local interval = math.max(1, tonumber(settings.refresh_interval) or 60)
   if now < last_refresh then last_refresh = 0 end
-  if not force and now - last_refresh < interval then return nil end
+  if not force and now - last_refresh < interval then
+    local minute = math.floor(now / 60)
+    if minute ~= last_render_minute then
+      last_render_minute = minute
+      local cached_json = read_file(snapshot_file)
+      local cached_rows = cached_json and normalized_rows(cached_json, now) or nil
+      if cached_rows then return render(cached_rows, false) end
+    end
+    return nil
+  end
   last_refresh = now
 
   local json = fetch_snapshot()
-  local rows = json and normalized_rows(json) or nil
+  local rows = json and normalized_rows(json, now) or nil
   if rows then
     write_file(snapshot_file, json)
   else
     json = read_file(snapshot_file)
-    rows = json and normalized_rows(json) or nil
+    rows = json and normalized_rows(json, now) or nil
   end
   if not json then
     item.state = "error"
@@ -191,6 +215,7 @@ return {
     item.states.critical.foreground = settings.critical or "#f7768e"
     item.states.error.foreground = settings.critical or "#f7768e"
     last_refresh = 0
+    last_render_minute = -1
   end,
   items = { item },
   handlers = {

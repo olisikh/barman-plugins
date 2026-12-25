@@ -31,4 +31,15 @@ local fallback = p.on_event({type="tick"})[1]
 assert(fallback.content.children[2].children[1].text == "$5/$20")
 local saved = assert(io.open(dir .. "/snapshot.json")):read("*a")
 assert(saved ~= raw)
+local reset_raw = '[{"provider":"codex","usage":{"primary":{"usedPercent":20,"windowMinutes":300,"resetsAt":"2026-01-01T02:30:00Z"}}}]'
+raw, now = reset_raw, 1767225600
+local fetches_before = fetches
+p.init({refresh_interval=300, codexbar_path="/test-codexbar", jq_path=assert(os.getenv("TEST_JQ")), icon_font="test", font_size=10, font_name="test-font"}, {cache_dir=dir, package_dir=root, run=run})
+local countdown = p.on_event({type="tick"})[1]
+assert(countdown.content.children[2].children[1].text == "80%/3h")
+assert(fetches == fetches_before + 1)
+now = now + 60
+local next_minute = p.on_event({type="tick"})[1]
+assert(next_minute.content.children[2].children[1].text == "80%/2h")
+assert(fetches == fetches_before + 1)
 print("runtime and cache tests passed")

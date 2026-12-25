@@ -1,0 +1,88 @@
+[
+  {
+    "provider": "codex",
+    "usage": {
+      "primary": {
+        "usedPercent": 20,
+        "windowMinutes": 300,
+        "resetsAt": "2026-01-01T02:30:00Z"
+      },
+      "secondary": {
+        "usedPercent": 50,
+        "windowMinutes": 10080,
+        "resetsAt": "2026-01-03T12:00:00Z"
+      },
+      "tertiary": {
+        "usedPercent": 10,
+        "windowMinutes": 60,
+        "resetDescription": "Resets in 45 minutes"
+      }
+    }
+  },
+  {
+    "provider": "claude",
+    "usage": {
+      "primary": {
+        "usedPercent": 65,
+        "windowMinutes": 300,
+        "resetDescription": "Resets 3:30 PM"
+      },
+      "secondary": {
+        "usedPercent": 35,
+        "windowMinutes": 10080
+      }
+    }
+  },
+  {
+    "provider": "kimi",
+    "usage": {
+      "primary": {
+        "usedPercent": 95,
+        "windowMinutes": 300,
+        "resetDescription": "Resets January 2, 2026 1:19 PM"
+      },
+      "secondary": {
+        "usedPercent": 75,
+        "windowMinutes": 300,
+        "resetsAt": "2025-12-31T23:00:00Z"
+      }
+    }
+  },
+  {
+    "provider": "opencodego",
+    "usage": {
+      "primary": {
+        "usedPercent": 10,
+        "windowMinutes": 1440,
+        "resetsAt": "2026-01-01T06:00:00Z"
+      },
+      "secondary": { "usedPercent": 22 },
+      "tertiary": { "usedPercent": 60 }
+    }
+  },
+  {
+    "provider": "gemini",
+    "usage": {
+      "primary": {
+        "usedPercent": 30,
+        "windowMinutes": 300,
+        "resetsAt": "2026-01-01T05:15:00"
+      },
+      "secondary": {
+        "usedPercent": 10,
+        "windowMinutes": 300,
+        "resetDescription": "Resets in 2 hours"
+      }
+    }
+  },
+  {
+    "provider": "cursor",
+    "usage": {
+      "primary": {
+        "usedPercent": 20,
+        "windowMinutes": 300,
+        "resetsAt": "2026-01-01T02:30:00.000Z"
+      }
+    }
+  }
+]
