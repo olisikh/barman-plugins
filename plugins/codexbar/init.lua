@@ -94,8 +94,8 @@ local item = {
   position = "right",
   visible = true,
   state = "normal",
+  style = { foreground = "#9ece6a" },
   states = {
-    normal = { foreground = "#9ece6a" },
     warning = { foreground = "#e0af68" },
     critical = { foreground = "#f7768e" },
     error = { foreground = "#f7768e" },
@@ -186,7 +186,7 @@ return {
     settings.icon_size = tonumber(settings.icon_size) or 15
     settings.font_name = settings.font_name or "JetBrainsMonoNF-Bold"
     settings.font_size = tonumber(settings.font_size) or 9
-    item.states.normal.foreground = settings.foreground or "#a9b1d6"
+    item.style.foreground = settings.foreground or "#a9b1d6"
     item.states.warning.foreground = settings.warning or "#e0af68"
     item.states.critical.foreground = settings.critical or "#f7768e"
     item.states.error.foreground = settings.critical or "#f7768e"

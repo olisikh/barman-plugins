@@ -124,23 +124,23 @@ local function make_item(sid)
     content = row_content(tostring(sid), ""),
     visible = true,
     state = "inactive",
+    style = {
+      foreground = settings.inactive_color,
+      font = label_font,
+      padding = { left = 0, right = 0, top = 2, bottom = 2 },
+      icon = { color = settings.inactive_color, font = icon_font },
+    },
     states = {
       active = {
         foreground = settings.active_label_color,
         font = label_font,
-        padding = { x = 0, y = 2 },
+        padding = { left = 0, right = 0, top = 2, bottom = 2 },
         icon = { color = settings.active_color, font = icon_font },
-      },
-      inactive = {
-        foreground = settings.inactive_color,
-        font = label_font,
-        padding = { x = 0, y = 2 },
-        icon = { color = settings.inactive_color, font = icon_font },
       },
       error = {
         foreground = settings.error_color or "#f7768e",
         font = label_font,
-        padding = { x = 0, y = 2 },
+        padding = { left = 0, right = 0, top = 2, bottom = 2 },
         icon = { color = settings.error_color or "#f7768e", font = icon_font },
       },
     },
@@ -221,7 +221,7 @@ local function configure()
       },
     },
     visible = true,
-    style = { padding = { x = 8, y = 0 } },
+    style = { padding = { left = 8, right = 8, top = 0, bottom = 0 } },
   }
   items[#items + 1] = separator
 end

@@ -47,10 +47,7 @@ local item = {
   position = "left",
   content = row_content(":default:", ""),
   visible = false,
-  state = "active",
-  states = {
-    active = { foreground = settings.foreground },
-  },
+  style = { foreground = settings.foreground },
 }
 
 local next_refresh = 0
@@ -125,7 +122,7 @@ return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
-    item.states.active.foreground = settings.foreground
+    item.style.foreground = settings.foreground
     next_refresh = 0
   end,
   items = { item },

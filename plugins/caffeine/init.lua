@@ -18,8 +18,8 @@ local item = {
   visible = true,
   foreground = settings.foreground,
   state = "normal",
+  style = { foreground = settings.foreground },
   states = {
-    normal = { foreground = settings.foreground },
     error = { foreground = settings.error_color },
   },
 }
@@ -66,7 +66,7 @@ end
 
 local function apply_style()
   item.foreground = settings.foreground
-  item.states.normal.foreground = settings.foreground
+  item.style.foreground = settings.foreground
   item.states.error.foreground = settings.error_color or "#f7768e"
 end
 

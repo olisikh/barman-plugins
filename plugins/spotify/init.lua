@@ -20,24 +20,23 @@ local icon = {
   position = "left",
   content = { type = "icon", icon = ":spotify:" },
   visible = false,
-  state = "active",
-  states = { active = { foreground = settings.foreground, padding = { x = 1, y = 2 }, icon = { color = settings.foreground, font = app_icon_font } } },
+  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = app_icon_font } },
 }
 local prev = {
-  id = "prev", position = "left", content = { type = "icon", icon = "󰒮" }, visible = false, state = "active",
-  states = { active = { foreground = settings.foreground, padding = { x = 1, y = 2 }, icon = { color = settings.foreground, font = control_font } } },
+  id = "prev", position = "left", content = { type = "icon", icon = "󰒮" }, visible = false,
+  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = control_font } },
 }
 local play = {
-  id = "play", position = "left", content = { type = "icon", icon = "󰐊" }, visible = false, state = "active",
-  states = { active = { foreground = settings.foreground, padding = { x = 1, y = 2 }, icon = { color = settings.foreground, font = control_font } } },
+  id = "play", position = "left", content = { type = "icon", icon = "󰐊" }, visible = false,
+  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = control_font } },
 }
 local next_item = {
-  id = "next", position = "left", content = { type = "icon", icon = "󰒭" }, visible = false, state = "active",
-  states = { active = { foreground = settings.foreground, padding = { x = 1, y = 2 }, icon = { color = settings.foreground, font = control_font } } },
+  id = "next", position = "left", content = { type = "icon", icon = "󰒭" }, visible = false,
+  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = control_font } },
 }
 local label = {
-  id = "label", position = "left", content = { type = "text", text = "" }, visible = false, state = "active",
-  states = { active = { foreground = settings.label_color, padding = { x = 6, y = 2 }, font = label_font } },
+  id = "label", position = "left", content = { type = "text", text = "" }, visible = false,
+  style = { foreground = settings.label_color, padding = { left = 6, right = 6, top = 2, bottom = 2 }, font = label_font },
 }
 
 local items = { icon, prev, play, next_item, label }
@@ -271,7 +270,7 @@ local function apply_settings()
   local error_color = settings.error_color or "#f7768e"
   local pending_color = settings.pending_color or "#9399b2"
   for _, item in ipairs(items) do
-    local style = item.states.active
+    local style = item.style
     if item.id == "label" then
       style.foreground = settings.label_color
       style.font = { name = "JetBrainsMonoNF-Bold", size = tonumber(settings.font_size) or 13 }
@@ -285,6 +284,7 @@ local function apply_settings()
       if copy.icon then copy.icon.color = color end
       return copy
     end
+    item.states = item.states or {}
     item.states.error = variant(error_color)
     item.states.pending = variant(pending_color)
   end
