@@ -1,8 +1,0 @@
-id = "front-app"
-version = "0.1.0"
-api_version = 1
-entrypoint = "init.lua"
-
-[defaults]
-refresh_interval = 1
-foreground = "#cdd6f4"
