@@ -1,0 +1,205 @@
+local settings = {
+  refresh_interval = 2,
+  color = "#7aa2f7",
+  font_name = "JetBrainsMonoNF-Bold",
+  font_size = 10,
+  icon_size = 13,
+  padding = 5,
+  width = 104,
+  offline_width = 34,
+  gap = 5,
+  row_gap = 0,
+}
+
+local context = nil
+local state_file = nil
+local item
+local next_refresh = 0
+local last_key = nil
+local last_width = nil
+
+local PATH_PREFIX = 'PATH="/opt/homebrew/bin:/usr/local/bin:/usr/sbin:/sbin:/run/current-system/sw/bin:/etc/profiles/per-user/$(id -un)/bin:$PATH" '
+
+local function font()
+  return { name = settings.font_name or "JetBrainsMonoNF-Bold", size = tonumber(settings.font_size) or 10 }
+end
+
+local function shell_quote(value)
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+local function run(command)
+  if not context or not context.run then return nil, false end
+  local output, ok = context.run(PATH_PREFIX .. command)
+  if not output or output == "" then return nil, ok end
+  return output, ok
+end
+
+local function trim(value)
+  return (value:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function interval()
+  local value = tonumber(settings.refresh_interval) or 2
+  if value < 1 then return 1 end
+  return value
+end
+
+local function icon_leaf(online)
+  return {
+    type = "icon",
+    icon = { kind = "sf_symbol", value = online and "wifi" or "wifi.slash" },
+    style = {
+      foreground = settings.color,
+      icon = { color = settings.color, size = tonumber(settings.icon_size) or 13 },
+    },
+  }
+end
+
+local function text_leaf(text)
+  return {
+    type = "text",
+    text = text,
+    style = { foreground = settings.color, font = font() },
+  }
+end
+
+local function online_content(up, down)
+  return {
+    type = "row",
+    gap = tonumber(settings.gap) or 5,
+    align = "center",
+    children = {
+      icon_leaf(true),
+      {
+        type = "column",
+        gap = tonumber(settings.row_gap) or 0,
+        align = "start",
+        children = {
+          text_leaf("↑ " .. up),
+          text_leaf("↓ " .. down),
+        },
+      },
+    },
+  }
+end
+
+local function offline_content()
+  return icon_leaf(false)
+end
+
+local function write_state(now, ibytes, obytes, iface)
+  if not state_file then return end
+  local file = io.open(state_file, "w")
+  if file then
+    file:write(string.format("%d %s %s %s\n", now, tostring(ibytes), tostring(obytes), iface))
+    file:close()
+  end
+end
+
+local function read_state()
+  if not state_file then return nil end
+  local file = io.open(state_file, "r")
+  if not file then return nil end
+  local line = file:read("*l")
+  file:close()
+  if not line then return nil end
+  local now, ibytes, obytes, iface = line:match("^(%d+)%s+(%d+)%s+(%d+)%s+(%S+)$")
+  if not now then return nil end
+  return tonumber(now), tonumber(ibytes), tonumber(obytes), iface
+end
+
+local function format_rate(rate)
+  rate = math.floor(rate)
+  if rate < 1024 then
+    return tostring(rate) .. "B/s"
+  elseif rate < 1048576 then
+    return string.format("%.1fKB/s", rate / 1024)
+  end
+  return string.format("%.1fMB/s", rate / 1048576)
+end
+
+local function apply(key, content, width)
+  if key == last_key and width == last_width then return nil end
+  last_key = key
+  last_width = width
+  item.content = content
+  item.style.width = width
+  return { { id = item.id, content = content, style = { width = width } } }
+end
+
+local function offline()
+  return apply("offline", offline_content(), tonumber(settings.offline_width) or 34)
+end
+
+local function refresh(force)
+  local now = os.time()
+  if not force and now < next_refresh then return nil end
+  next_refresh = now + interval()
+
+  local iface = run("route -n get default 2>/dev/null | awk '/interface:/{print $2}'")
+  iface = iface and trim(iface) or ""
+  if iface == "" then
+    if state_file then os.remove(state_file) end
+    return offline()
+  end
+
+  local data = run("netstat -ibn | awk -v iface=" .. shell_quote(iface) .. " '$1 == iface {print $7, $10; exit}'")
+  local ibytes, obytes
+  if data then ibytes, obytes = data:match("^(%d+)%s+(%d+)") end
+  if not ibytes or not obytes then
+    if state_file then os.remove(state_file) end
+    return offline()
+  end
+  ibytes = tonumber(ibytes)
+  obytes = tonumber(obytes)
+
+  local last_time, last_ibytes, last_obytes, last_iface = read_state()
+  if not last_time or last_iface ~= iface then
+    write_state(now, ibytes, obytes, iface)
+    return apply("online:???", online_content("???", "???"), tonumber(settings.width) or 104)
+  end
+
+  local elapsed = now - last_time
+  if elapsed <= 0 then elapsed = 1 end
+  local delta_in = ibytes - last_ibytes
+  local delta_out = obytes - last_obytes
+  if delta_in < 0 or delta_out < 0 then
+    write_state(now, ibytes, obytes, iface)
+    return apply("online:???", online_content("???", "???"), tonumber(settings.width) or 104)
+  end
+
+  local up = format_rate(delta_out / elapsed)
+  local down = format_rate(delta_in / elapsed)
+  write_state(now, ibytes, obytes, iface)
+  return apply("online:" .. up .. ":" .. down, online_content(up, down), tonumber(settings.width) or 104)
+end
+
+item = {
+  id = "status",
+  position = "right",
+  content = offline_content(),
+  visible = true,
+  padding = settings.padding,
+  foreground = settings.color,
+  style = { width = settings.offline_width },
+}
+
+return {
+  init = function(config, plugin_context)
+    settings = config
+    context = plugin_context
+    state_file = context and context.cache_dir and (context.cache_dir .. "/wifi_last") or nil
+    item.padding = tonumber(settings.padding) or 5
+    item.foreground = settings.color
+    next_refresh = 0
+    last_key = nil
+    last_width = nil
+    refresh(true)
+  end,
+  items = { item },
+  on_event = function(event)
+    if event.type ~= "tick" then return {} end
+    return refresh(false) or {}
+  end,
+}

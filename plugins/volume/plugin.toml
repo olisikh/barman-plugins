@@ -1,0 +1,13 @@
+id = "volume"
+version = "0.1.0"
+api_version = 1
+entrypoint = "init.lua"
+
+[defaults]
+refresh_interval = 2
+foreground = "#9ece6a"
+padding = 6
+low_threshold = 33
+icon_high = "🔊"
+icon_low = "🔉"
+icon_muted = "🔇"

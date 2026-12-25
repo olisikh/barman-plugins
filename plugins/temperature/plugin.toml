@@ -1,0 +1,8 @@
+id = "temperature"
+version = "0.1.0"
+api_version = 1
+entrypoint = "init.lua"
+
+[defaults]
+refresh_interval = 5
+foreground = "#f9e2af"

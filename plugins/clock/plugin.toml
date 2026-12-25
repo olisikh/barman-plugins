@@ -1,0 +1,8 @@
+id = "clock"
+version = "0.1.2"
+api_version = 1
+entrypoint = "init.lua"
+
+[defaults]
+format = "%H:%M:%S"
+icon = ":clock:"

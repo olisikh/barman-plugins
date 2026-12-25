@@ -1,0 +1,11 @@
+id = "battery"
+version = "0.1.0"
+api_version = 1
+entrypoint = "init.lua"
+
+[defaults]
+refresh_interval = 60
+foreground = "#7dcfff"
+padding = 6
+icon = "🔋"
+icon_charging = "⚡"
