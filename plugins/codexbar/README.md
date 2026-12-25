@@ -3,7 +3,7 @@
 A Barman widget for [CodexBar](https://github.com/steipete/CodexBar). It shows one provider's usage, resets, credits, or balance, and click cycles through providers in the latest successful CodexBar snapshot.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/codexbar
+barman plugin install github:olisikh/barman-plugins/codexbar
 ```
 
 The included `config.toml` suggests placing `codexbar.status` on the right. Move it with `barman config layout move codexbar.status ...` like any other item.

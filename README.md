@@ -2,7 +2,7 @@
 
 A collection of independent [Barman](https://github.com/olisikh/barman) status-bar plugins in one repository.
 
-Each plugin lives under `plugins/<id>` and keeps its own `plugin.toml`, `init.lua`, settings, tests, and documentation. Barman can select individual plugins from this repository without loading the rest.
+Each plugin lives at the repository root under its ID (`<id>`) and keeps its own `plugin.toml`, `init.lua`, settings, tests, and documentation. Barman can select individual plugins from this repository without loading the rest.
 
 ## Installing a plugin
 
@@ -20,8 +20,8 @@ packages = [
 Or use the CLI; it adds the plugin to an existing collection entry (or creates one):
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/calendar
-barman plugin install github:olisikh/barman-plugins/plugins/spotify
+barman plugin install github:olisikh/barman-plugins/calendar
+barman plugin install github:olisikh/barman-plugins/spotify
 barman plugin remove calendar
 ```
 

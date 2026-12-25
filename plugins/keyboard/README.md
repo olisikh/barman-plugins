@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin that shows a short label for the current macOS keyboard input layout.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/keyboard
+barman plugin install github:olisikh/barman-plugins/keyboard
 ```
 
 ## Settings

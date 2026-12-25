@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin that shows the frontmost macOS application's icon and name. Icons use `sketchybar-app-font` ligatures and refresh while the frontmost application changes.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/front-app
+barman plugin install github:olisikh/barman-plugins/front-app
 ```
 
 ## Settings

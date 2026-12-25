@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin showing the current Spotify track and playback controls. It uses Spotify's AppleScript interface, updates controls optimistically, and hides itself when Spotify is not running or not playing/paused. If Spotify is running but AppleScript automation times out, the controls stay visible while the last known track label is retained. Failed controls briefly show an error state.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/spotify
+barman plugin install github:olisikh/barman-plugins/spotify
 ```
 
 ## Settings

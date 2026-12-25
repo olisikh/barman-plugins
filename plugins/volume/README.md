@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin that shows the current output volume and muted state.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/volume
+barman plugin install github:olisikh/barman-plugins/volume
 ```
 
 ## Settings

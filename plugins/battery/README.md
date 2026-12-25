@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin that shows the internal battery percentage and charging state. It hides itself on machines without an internal battery.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/battery
+barman plugin install github:olisikh/barman-plugins/battery
 ```
 
 ## Settings

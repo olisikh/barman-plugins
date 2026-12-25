@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin that shows the active default interface's Wi-Fi icon and upload/download rates, using `route` and `netstat` byte counters. The sample timestamp and counters are kept in the plugin cache directory so rates survive reloads.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/wifi
+barman plugin install github:olisikh/barman-plugins/wifi
 ```
 
 ## Settings

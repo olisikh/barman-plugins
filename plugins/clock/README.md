@@ -3,7 +3,7 @@
 A clock plugin for [Barman](https://github.com/olisikh/barman). It displays the current local time and updates once per tick.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/clock
+barman plugin install github:olisikh/barman-plugins/clock
 ```
 
 Set `format` in the Barman configuration to a Lua `os.date` format string:

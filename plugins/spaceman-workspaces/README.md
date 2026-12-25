@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) workspace widget for [Spaceman](https://github.com/jordanjoewatson/spaceman). It shows workspaces 1–10, highlights the active workspace, shows app icons for occupied workspaces using `sketchybar-app-font`, and clicks optimistically switch to the workspace (or focus its window), rolling back to an error state if the command fails.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/spaceman-workspaces
+barman plugin install github:olisikh/barman-plugins/spaceman-workspaces
 ```
 
 ## Settings

@@ -1,0 +1,9 @@
+id = "caffeine"
+version = "0.1.0"
+api_version = 1
+entrypoint = "init.lua"
+
+[defaults]
+refresh_interval = 2
+foreground = "#fab387"
+error_color = "#f7768e"

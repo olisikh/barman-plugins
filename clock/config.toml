@@ -1,0 +1,5 @@
+[plugins.clock]
+format = "%H:%M:%S"
+
+[layout]
+right = ["clock.time"]

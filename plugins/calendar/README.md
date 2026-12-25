@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin that displays the current date and time.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/calendar
+barman plugin install github:olisikh/barman-plugins/calendar
 ```
 
 ## Settings

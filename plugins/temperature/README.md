@@ -3,7 +3,7 @@
 A [Barman](https://github.com/olisikh/barman) plugin that shows CPU/GPU temperature from `macmon pipe`. It keeps a three-sample rolling average and displays `--` until a reading is available.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/plugins/temperature
+barman plugin install github:olisikh/barman-plugins/temperature
 ```
 
 ## Settings
