@@ -9,6 +9,7 @@ local settings = {
   font_size = 13,
   error_color = "#f7768e",
   pending_color = "#9399b2",
+  artwork_size = 64,
 }
 
 local control_font = { name = "JetBrainsMonoNF-Bold", size = 16 }
@@ -53,6 +54,12 @@ local action_seq = 0
 local pending_action = nil
 local error_item = nil
 local error_until = 0
+local current_title = nil
+local current_artist = nil
+local current_artwork_url = nil
+local current_artwork_path = nil
+local artwork_failed_url = nil
+local popup_key = nil
 
 local function trim(value)
   return (value:gsub("^%s+", ""):gsub("%s+$", ""))
@@ -98,18 +105,226 @@ local function spotify_state()
   -- Do not wrap this in a short AppleScript timeout: the first Automation
   -- access may wait for the macOS permission prompt, and cancelling that
   -- request causes the prompt to return on the next refresh.
-  local output = run([[osascript -e 'tell application "Spotify"' -e 'set s to player state as text' -e 'set t to name of current track' -e 'set a to artist of current track' -e 'return s & linefeed & t & linefeed & a' -e 'end tell' 2>/dev/null]])
+  local output = run([[osascript -e 'tell application "Spotify"' -e 'set s to player state as text' -e 'set t to name of current track' -e 'set a to artist of current track' -e 'try' -e 'set u to artwork url of current track' -e 'on error' -e 'set u to ""' -e 'end try' -e 'return s & linefeed & t & linefeed & a & linefeed & u' -e 'end tell' 2>/dev/null]])
   if not output then return "unknown", nil end
-  local state, title, artist = output:match("^([^\r\n]*)[\r\n]+([^\r\n]*)[\r\n]+([^\r\n]*)")
+  local state, title, artist, artwork = output:match("^([^\r\n]*)[\r\n]+([^\r\n]*)[\r\n]+([^\r\n]*)[\r\n]*([^\r\n]*)")
   state = state and trim(state)
   if state ~= "playing" and state ~= "paused" then return nil end
   title = title and trim(title) or ""
   artist = artist and trim(artist) or ""
+  artwork = artwork and trim(artwork) or ""
   local text = title
   if artist ~= "" then
     text = title == "" and artist or (title .. " - " .. artist)
   end
-  return state, text
+  return state, text, title, artist, artwork
+end
+
+local function file_exists(path)
+  local file = io.open(path, "rb")
+  if file then
+    file:close()
+    return true
+  end
+  return false
+end
+
+local function hash_url(value)
+  local hash = 2166136261
+  for index = 1, #value do
+    hash = ((hash ~ value:byte(index)) * 16777619) & 0xffffffff
+  end
+  return string.format("%08x", hash)
+end
+
+local function artwork_path_for(url)
+  if not context or not context.cache_dir then return nil end
+  return context.cache_dir .. "/artwork_" .. hash_url(url) .. ".jpg"
+end
+
+local function download_artwork(url, path)
+  if not url or not url:match("^https://") then return false end
+  if not context or not context.run then return false end
+  local part = path .. ".part"
+  os.remove(part)
+  local command = PATH_PREFIX .. "curl -fsSL --max-time 15 " .. shell_quote(url) .. " -o " .. shell_quote(part)
+  local _, ok = context.run(command)
+  if not ok then
+    os.remove(part)
+    return false
+  end
+  local file = io.open(part, "rb")
+  if not file then return false end
+  local magic = file:read(8)
+  file:close()
+  if not magic or #magic == 0 then
+    os.remove(part)
+    return false
+  end
+  if not os.rename(part, path) then
+    os.remove(part)
+    return false
+  end
+  return true
+end
+
+local function update_artwork(artwork_url)
+  artwork_url = artwork_url and trim(artwork_url) or ""
+  if artwork_url == "" then
+    current_artwork_url = nil
+    current_artwork_path = nil
+    artwork_failed_url = nil
+    return
+  end
+  if current_artwork_url ~= artwork_url then
+    current_artwork_url = artwork_url
+    current_artwork_path = nil
+    artwork_failed_url = nil
+  end
+  if current_artwork_path then return end
+  local path = artwork_path_for(artwork_url)
+  if not path then return end
+  if file_exists(path) then
+    current_artwork_path = path
+    artwork_failed_url = nil
+    return
+  end
+  if artwork_failed_url == artwork_url then return end
+  if download_artwork(artwork_url, path) and file_exists(path) then
+    current_artwork_path = path
+    artwork_failed_url = nil
+  else
+    artwork_failed_url = artwork_url
+  end
+end
+
+local function popup_placeholder()
+  if context and context.package_dir then
+    return context.package_dir .. "/assets/placeholder.png"
+  end
+  return ""
+end
+
+local function popup_button(id, action, symbol)
+  return {
+    type = "icon",
+    id = id,
+    action = action,
+    icon = { kind = "sf_symbol", value = symbol },
+    style = {
+      foreground = settings.foreground,
+      background = "#313244",
+      padding = { left = 8, right = 8, top = 4, bottom = 4 },
+      corner_radius = 6,
+      icon = { color = settings.foreground, size = 15 },
+    },
+    states = {
+      hover = { background = "#45475a" },
+      pressed = { background = "#585b70" },
+    },
+  }
+end
+
+local function artwork_size()
+  local value = math.floor(tonumber(settings.artwork_size) or 64)
+  if value < 8 then return 8 end
+  if value > 512 then return 512 end
+  return value
+end
+
+local function build_popup()
+  local size = artwork_size()
+  local artwork_source = current_artwork_path or popup_placeholder()
+  local play_symbol = current_play_icon == "󰏤" and "pause.fill" or "play.fill"
+  return {
+    trigger = "hover",
+    placement = "below",
+    style = {
+      background = "#1e1e2e",
+      padding = 12,
+      corner_radius = 10,
+      border = { color = "#89b4fa", width = 1 },
+    },
+    content = {
+      type = "row",
+      id = "popup_root",
+      gap = 12,
+      align = "center",
+      children = {
+        {
+          type = "image",
+          id = "art",
+          source = artwork_source,
+          width = size,
+          height = size,
+          fit = "cover",
+          style = { corner_radius = 8 },
+        },
+        {
+          type = "column",
+          id = "meta",
+          gap = 4,
+          children = {
+            {
+              type = "text",
+              id = "title",
+              text = current_title or "",
+              style = {
+                foreground = "#ffffff",
+                font = { name = "JetBrainsMonoNF-Bold", size = tonumber(settings.font_size) or 13 },
+              },
+            },
+            {
+              type = "text",
+              id = "artist",
+              text = current_artist or "",
+              style = {
+                foreground = "#a6adc8",
+                font = { name = "JetBrainsMonoNF-Bold", size = math.max(10, (tonumber(settings.font_size) or 13) - 1) },
+              },
+            },
+            {
+              type = "row",
+              id = "controls",
+              gap = 6,
+              align = "center",
+              children = {
+                popup_button("prev", "previous", "backward.fill"),
+                popup_button("play", "play_pause", play_symbol),
+                popup_button("next", "next", "forward.fill"),
+              },
+            },
+          },
+        },
+      },
+    },
+  }
+end
+
+local function popup_signature()
+  return table.concat({
+    current_title or "",
+    current_artist or "",
+    current_artwork_path or "",
+    current_play_icon or "",
+    tostring(artwork_size()),
+    popup_placeholder(),
+  }, "\0")
+end
+
+local function sync_popup(updates)
+  local signature = popup_signature()
+  if signature == popup_key then return end
+  popup_key = signature
+  local popup = build_popup()
+  label.popup = popup
+  for _, update in ipairs(updates) do
+    if update.id == label.id then
+      update.popup = popup
+      return
+    end
+  end
+  updates[#updates + 1] = { id = label.id, popup = popup }
 end
 
 local function find_item(id)
@@ -175,13 +390,23 @@ refresh = function(force)
   if not force and now < next_refresh then return #updates > 0 and updates or nil end
   next_refresh = now + interval()
 
-  local state, text = spotify_state()
+  local state, text, title, artist, artwork_url = spotify_state()
   local visible = state ~= nil
   local label_text = text or current_text
   local label_visible = visible and label_text ~= nil and label_text ~= ""
   if not visible then
     current_text = nil
     current_play_icon = nil
+    current_title = nil
+    current_artist = nil
+    current_artwork_url = nil
+    current_artwork_path = nil
+    artwork_failed_url = nil
+    popup_key = nil
+  elseif state ~= "unknown" then
+    current_title = title or ""
+    current_artist = artist or ""
+    update_artwork(artwork_url)
   end
   for _, item in ipairs(items) do
     local fields = { visible = visible }
@@ -207,6 +432,7 @@ refresh = function(force)
     end
     change(item, fields, updates)
   end
+  if visible then sync_popup(updates) end
   return #updates > 0 and updates or nil
 end
 
@@ -325,7 +551,9 @@ local function start_action(item_id, command, optimistic_play)
     previous_play_icon = previous_play_icon,
     optimistic_play_icon = optimistic_icon,
   }
-  return update and { update } or {}
+  local updates = update and { update } or {}
+  if optimistic_play then sync_popup(updates) end
+  return updates
 end
 
 local function spotify_action(script, item_id, optimistic_play)
@@ -349,6 +577,23 @@ handlers.next = { click = function(event)
   if event.button ~= 1 then return {} end
   return spotify_action("next track", "next", false)
 end }
+local function popup_action(event)
+  if event.button ~= nil and event.button ~= 1 then return {} end
+  local target = event.target or ""
+  local action = event.action or ""
+  if target == "prev" or action == "previous" then
+    return spotify_action("previous track", "prev", false)
+  elseif target == "play" or action == "play_pause" then
+    return spotify_action("playpause", "play", true)
+  elseif target == "next" or action == "next" then
+    return spotify_action("next track", "next", false)
+  end
+  return {}
+end
+handlers.label = { click = function(event)
+  if event.button ~= 1 then return {} end
+  return popup_action(event)
+end }
 
 apply_settings()
 
@@ -365,6 +610,14 @@ return {
     rendered_text = nil
     scroll_offset = 0
     scroll_next = 0
+    current_title = nil
+    current_artist = nil
+    current_artwork_url = nil
+    current_artwork_path = nil
+    artwork_failed_url = nil
+    popup_key = nil
+    label.popup = build_popup()
+    popup_key = popup_signature()
   end,
   items = items,
   handlers = handlers,

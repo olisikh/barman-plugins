@@ -20,7 +20,7 @@ local function run(command)
   return "", false
 end
 local plugin = dofile(root .. "/init.lua")
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=43, font_size=13, error_color="#f7768e", pending_color="#9399b2"}, {cache_dir=cache, run=run})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=43, font_size=13, error_color="#f7768e", pending_color="#9399b2"}, {cache_dir=cache, package_dir=root, run=run})
 local function tick()
   now = now + 6
   return plugin.on_event({type="tick"}) or {}
@@ -60,5 +60,9 @@ mode = "timeout"
 updates = tick()
 assert(item("icon").visible == true)
 local click_updates = plugin.handlers.play.click({button=1})
-assert(#click_updates == 1 and click_updates[1].state == "pending")
+local pending_play = false
+for _, update in ipairs(click_updates) do
+  if update.id == "play" and update.state == "pending" then pending_play = true end
+end
+assert(pending_play, "play action must mark the bar control pending")
 print("spotify runtime test passed")

@@ -14,3 +14,4 @@ animation_interval_ms = 100
 font_size = 13
 error_color = "#f7768e"
 pending_color = "#9399b2"
+artwork_size = 64

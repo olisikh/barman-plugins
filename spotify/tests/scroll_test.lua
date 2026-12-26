@@ -16,7 +16,7 @@ local function run(command)
   return "", false
 end
 local plugin = dofile(root .. "/init.lua")
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, font_size=13}, {run=run})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, font_size=13}, {run=run, package_dir=root})
 local function tick(time, expected)
   now = time
   local updates = plugin.on_event({type="tick"})
@@ -63,14 +63,14 @@ tick(125, "ew -")
 mode = "playing"
 tick(130, "New ")
 -- A label that fits, or a disabled limit, never scrolls.
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=20, font_size=13}, {run=run})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=20, font_size=13}, {run=run, package_dir=root})
 tick(140, "New - Artist")
 tick(145, "New - Artist")
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=0, font_size=13}, {run=run})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=0, font_size=13}, {run=run, package_dir=root})
 tick(150, "New - Artist")
 tick(155, "New - Artist")
 -- Fast animation advances one character per frame, independent of Spotify polling.
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=3, font_size=13}, {run=run, monotonic=function() return now end})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=3, font_size=13}, {run=run, package_dir=root, monotonic=function() return now end})
 tick(160, "New ")
 local function frame(time, expected)
   now = time
@@ -96,7 +96,7 @@ frame(166.2, "tist")
 frame(166.34, "New ")
 assert(checks == before, "animation must not poll Spotify")
 -- Configure characters per step separately from the step frequency.
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=2, scroll_step=3, font_size=13}, {run=run, monotonic=function() return now end})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=2, scroll_step=3, font_size=13}, {run=run, package_dir=root, monotonic=function() return now end})
 tick(170, "New ")
 frame(172, " - A")
 frame(172.5, "Arti")
@@ -108,27 +108,27 @@ frame(180, " - A")
 frame(180.1, " - A")
 frame(180.5, "Arti")
 -- Older hosts cap the speed to one step per second instead of skipping frames.
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=3, font_size=13}, {run=run})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=3, font_size=13}, {run=run, package_dir=root})
 tick(190, "New ")
 tick(192, "ew -")
 -- Invalid non-positive values fall back to one step per second.
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=0, font_size=13}, {run=run, monotonic=function() return now end})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=0, font_size=13}, {run=run, package_dir=root, monotonic=function() return now end})
 tick(200, "New ")
 frame(202, "ew -")
 -- Fractional speeds and the maximum cadence are honored.
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=0.5, font_size=13}, {run=run, monotonic=function() return now end})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=0.5, font_size=13}, {run=run, package_dir=root, monotonic=function() return now end})
 tick(210, "New ")
 frame(212, "ew -")
 frame(213, "ew -")
 frame(214, "w - ")
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=20, font_size=13}, {run=run, monotonic=function() return now end})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=20, font_size=13}, {run=run, package_dir=root, monotonic=function() return now end})
 tick(220, "New ")
 frame(222, "ew -")
 frame(222.05, "ew -")
 frame(222.1, "w - ")
 -- Paused playback remains visible and continues to scroll.
 mode = "paused"
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=1, font_size=13}, {run=run, monotonic=function() return now end})
+plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=4, scroll_speed=1, font_size=13}, {run=run, package_dir=root, monotonic=function() return now end})
 tick(230, "New ")
 frame(232, "ew -")
 print("spotify scroll test passed")
