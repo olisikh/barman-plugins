@@ -244,6 +244,58 @@ local function active_workspaces()
   return active
 end
 
+local function workspace_displays()
+  local workspaces_output = run([[spaceman workspaces list --json 2>/dev/null | jq -er 'if (.workspaces | type) == "array" then (.workspaces[] | [.workspace, (.monitor // "")] | @tsv), "__OK__" else error("invalid") end' 2>/dev/null]])
+  if not workspaces_output then return nil end
+  local displays_output = run([[spaceman displays 2>/dev/null | jq -er 'if type == "array" then (.[] | [.id, .name, (if .is_main then "true" else "false" end)] | @tsv), "__OK__" else error("invalid") end' 2>/dev/null]])
+  if not displays_output then return nil end
+  local displays = {}
+  local main_name
+  local secondary_name
+  local ok = false
+  for line in displays_output:gmatch("[^\n]+") do
+    line = trim(line)
+    if line == "__OK__" then
+      ok = true
+    elseif line ~= "" then
+      local id, name, is_main = line:match("^([^\t]*)\t([^\t]+)\t([^\t]+)$")
+      if id and name then
+        displays[id] = name
+        displays[name] = name
+        if is_main == "true" and not main_name then main_name = name end
+        if is_main == "false" and not secondary_name then secondary_name = name end
+      end
+    end
+  end
+  if not ok then return nil end
+  if main_name then displays["main"] = main_name end
+  if secondary_name then displays["secondary"] = secondary_name end
+  local by_workspace = {}
+  ok = false
+  for line in workspaces_output:gmatch("[^\n]+") do
+    line = trim(line)
+    if line == "__OK__" then
+      ok = true
+    elseif line ~= "" then
+      local workspace, monitor = line:match("^(%d+)\t(.*)$")
+      if workspace then
+        local token = trim(monitor)
+        local name = displays[token]
+        if not name and token ~= "" then
+          if token == "main" or token == "secondary" then
+            name = "spaceman-unavailable:" .. token
+          else
+            name = token
+          end
+        end
+        if name and name ~= "" then by_workspace[tonumber(workspace)] = name end
+      end
+    end
+  end
+  if not ok then return nil end
+  return by_workspace
+end
+
 local function windows_by_workspace()
   local expression = [[([(.slots // [] | to_entries[] | .key as $index | .value[]? | select(.binding.state == "bound") | [($index + 1), .binding.app.pid, .binding.window_id]), (.floating // [] | .[]? | [.[1], .[0].app.pid, .[0].window_id])] | .[] | @tsv), "__OK__"]]
   local output = run("jq -er '" .. expression .. "' " .. shell_quote(state_file()) .. " 2>/dev/null")
@@ -315,6 +367,7 @@ refresh = function(force)
 
   local active = active_workspaces()
   if not active then return nil end
+  local displays = workspace_displays()
   local windows = windows_by_workspace()
   if not windows then
     for sid = 1, 10 do
@@ -349,6 +402,12 @@ refresh = function(force)
     if item then
       local changed = false
       local update = { id = item.id }
+      local display = displays and displays[sid] or nil
+      if display and item.display ~= display then
+        item.display = display
+        update.display = display
+        changed = true
+      end
       if item.content.children[2].text ~= icons then
         item.content = row_content(tostring(sid), icons)
         update.content = item.content

@@ -2,6 +2,8 @@
 
 A [Barman](https://github.com/olisikh/barman) workspace widget for [Spaceman](https://github.com/jordanjoewatson/spaceman). It shows workspaces 1–10, highlights the active workspace, shows app icons for occupied workspaces using `sketchybar-app-font`, and clicks optimistically switch to the workspace (or focus its window), rolling back to an error state if the command fails.
 
+On multi-display setups, each workspace item is scoped to the monitor assigned in Spaceman (`main`, `secondary`, or a display name/UUID) using `spaceman displays` and the Barman item `display` contract. Each display bar therefore shows only that display’s workspaces and active state; workspaces for a disconnected display stay hidden.
+
 ```sh
 barman plugin install github:olisikh/barman-plugins/spaceman-workspaces
 ```
@@ -22,4 +24,4 @@ barman plugin install github:olisikh/barman-plugins/spaceman-workspaces
 | `app_icon_size` | `13` | App icon size |
 | `error_color` | `#f7768e` | Failed workspace-switch color |
 
-Requires `spaceman` on `PATH` and `jq` for reading its status and `workspace-state.json`. Pinned checkouts can be reused offline.
+Requires a Barman host supporting item `display`, `spaceman` on `PATH`, and `jq` for reading its status, display/workspace assignments, and `workspace-state.json`. Pinned checkouts can be reused offline.
