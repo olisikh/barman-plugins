@@ -42,6 +42,7 @@ local APP_ICONS = {
 local items = {}
 local handlers = {}
 local window_ids = {}
+local last_displays = nil
 local next_refresh = 0
 local refresh
 local context = nil
@@ -64,7 +65,7 @@ end
 local function run(command)
   if not context or not context.run then return nil, false end
   local output, ok = context.run(PATH_PREFIX .. command)
-  if not output or output == "" then return nil, ok end
+  if not ok or not output or output == "" then return nil, ok end
   return output, ok
 end
 
@@ -76,6 +77,10 @@ local function read_status(path)
   os.remove(path)
   if not status then return nil end
   return status:match("^%s*(.-)%s*$")
+end
+
+local function supports_display_ids()
+  return context and (tonumber(context.display_scope_version) or 0) >= 2
 end
 
 local function interval()
@@ -188,7 +193,7 @@ local function configure()
         local updates = {}
         for other_sid = 1, 10 do
           local item = items[other_sid]
-          if item then
+          if item and (not items[sid].display or item.display == items[sid].display) then
             local target_state = other_sid == sid and "active" or "inactive"
             local target_visible = item.visible or other_sid == sid
             if item.state ~= target_state or item.visible ~= target_visible then
@@ -249,46 +254,51 @@ local function workspace_displays()
   if not workspaces_output then return nil end
   local displays_output = run([[spaceman displays 2>/dev/null | jq -er 'if type == "array" then (.[] | [.id, .name, (if .is_main then "true" else "false" end)] | @tsv), "__OK__" else error("invalid") end' 2>/dev/null]])
   if not displays_output then return nil end
-  local displays = {}
-  local main_name
-  local secondary_name
+  local displays, names = {}, {}
+  local main, secondary
   local ok = false
   for line in displays_output:gmatch("[^\n]+") do
-    line = trim(line)
     if line == "__OK__" then
       ok = true
-    elseif line ~= "" then
-      local id, name, is_main = line:match("^([^\t]*)\t([^\t]+)\t([^\t]+)$")
-      if id and name then
-        displays[id] = name
-        displays[name] = name
-        if is_main == "true" and not main_name then main_name = name end
-        if is_main == "false" and not secondary_name then secondary_name = name end
+    else
+      local id, name, is_main = line:match("^([^\t]*)\t([^\t]*)\t([^\t]*)$")
+      if id and id ~= "" then
+        local display = { id = id, name = name }
+        displays[id:lower()] = display
+        if name ~= "" then
+          if names[name] == nil then names[name] = display else names[name] = false end
+        end
+        if is_main == "true" and not main then main = display end
+        if is_main == "false" and not secondary then secondary = display end
       end
     end
   end
   if not ok then return nil end
-  if main_name then displays["main"] = main_name end
-  if secondary_name then displays["secondary"] = secondary_name end
   local by_workspace = {}
   ok = false
   for line in workspaces_output:gmatch("[^\n]+") do
-    line = trim(line)
     if line == "__OK__" then
       ok = true
-    elseif line ~= "" then
+    else
       local workspace, monitor = line:match("^(%d+)\t(.*)$")
       if workspace then
         local token = trim(monitor)
-        local name = displays[token]
-        if not name and token ~= "" then
-          if token == "main" or token == "secondary" then
-            name = "spaceman-unavailable:" .. token
-          else
-            name = token
+        if token ~= "" then
+          local display = token == "main" and main or token == "secondary" and secondary
+          if token ~= "main" and token ~= "secondary" then
+            display = displays[token:lower()] or names[token]
           end
+          local scope
+          if display and supports_display_ids() then
+            scope = "id:" .. display.id
+          elseif display and display.name ~= "" and names[display.name] == display then
+            scope = display.name
+          else
+            -- Never let an unresolved or ambiguous assignment appear on another bar.
+            scope = "spaceman-unavailable:" .. token
+          end
+          by_workspace[tonumber(workspace)] = scope
         end
-        if name and name ~= "" then by_workspace[tonumber(workspace)] = name end
       end
     end
   end
@@ -368,16 +378,55 @@ refresh = function(force)
   local active = active_workspaces()
   if not active then return nil end
   local displays = workspace_displays()
+  if displays then last_displays = displays end
+  local function update_display(item, sid, update)
+    if not displays then return false end
+    local display = displays[sid]
+    if item.display == display then return false end
+    if display then
+      item.display = display
+      update.display = display
+      return true
+    elseif supports_display_ids() then
+      item.display = nil
+      update.display = false
+      return true
+    end
+    return false
+  end
   local windows = windows_by_workspace()
   if not windows then
     for sid = 1, 10 do
       local item = items[sid]
-      if item and not item.visible then
-        item.visible = true
-        updates[#updates + 1] = { id = item.id, visible = true }
+      if item then
+        local update = { id = item.id }
+        local changed = update_display(item, sid, update)
+        if not item.visible then
+          item.visible = true
+          update.visible = true
+          changed = true
+        end
+        if changed then updates[#updates + 1] = update end
       end
     end
     return #updates > 0 and updates or nil
+  end
+
+  -- Keep one assigned workspace visible per connected display if Spaceman
+  -- reports neither an active workspace nor any windows on that display.
+  local first, has_visible = {}, {}
+  local effective_displays = displays or last_displays
+  if effective_displays then
+    for sid = 1, 10 do
+      local display = effective_displays[sid]
+      if display and not display:find("^spaceman%-unavailable:") then
+        first[display] = first[display] or sid
+        local info = windows[sid]
+        if active[sid] or (info and (#info.pids > 0 or #info.window_ids > 0)) then
+          has_visible[display] = true
+        end
+      end
+    end
   end
 
   for sid = 1, 10 do
@@ -394,20 +443,16 @@ refresh = function(force)
         count = count + 1
       end
     end
+    local scope = effective_displays and effective_displays[sid]
     local visible = is_active or occupied or not settings.hide_empty
+      or (scope and first[scope] == sid and not has_visible[scope]) or false
     local state = is_active and "active" or "inactive"
     if pending_action and pending_action.sid == sid then state = "active" end
     if error_sid == sid and now < error_until then state = "error" end
     local item = items[sid]
     if item then
-      local changed = false
       local update = { id = item.id }
-      local display = displays and displays[sid] or nil
-      if display and item.display ~= display then
-        item.display = display
-        update.display = display
-        changed = true
-      end
+      local changed = update_display(item, sid, update)
       if item.content.children[2].text ~= icons then
         item.content = row_content(tostring(sid), icons)
         update.content = item.content
@@ -430,6 +475,7 @@ return {
     context = plugin_context
     configure()
     window_ids = {}
+    last_displays = nil
     pending_action = nil
     error_sid = nil
     error_until = 0
