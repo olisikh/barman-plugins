@@ -23,6 +23,11 @@ local function run(command)
       monitors[6] = "Secondary Display"
     elseif mode == "moved" then
       monitors[6] = "main"
+    elseif mode == "unassigned" then
+      monitors[6] = ""
+    elseif mode == "duplicate" then
+      monitors[1] = "uuid-main"
+      monitors[6] = "uuid-secondary"
     end
     local lines = {}
     for sid = 1, 10 do
@@ -33,12 +38,16 @@ local function run(command)
   end
   if command:find("spaceman displays") then
     if mode == "no-displays" then return "", false end
+    if mode == "duplicate" then
+      return "uuid-main\tSame Display\ttrue\nuuid-secondary\tSame Display\tfalse\n__OK__\n", true
+    end
     if mode == "single-display" then
       return "uuid-main\tMain Display\ttrue\n__OK__\n", true
     end
     return "uuid-main\tMain Display\ttrue\nuuid-secondary\tSecondary Display\tfalse\n__OK__\n", true
   end
   if command:find("active_workspaces") then
+    if mode == "blank-active" then return "1\n__OK__\n", true end
     return "1\n6\n__OK__\n", true
   end
   if command:find("workspace%-state%.json") then
@@ -61,8 +70,8 @@ local settings = {
   app_icon_size = 13,
   error_color = "#f7768e",
 }
-local function init()
-  plugin.init(settings, { cache_dir = cache, package_dir = root, run = run })
+local function init(version)
+  plugin.init(settings, { cache_dir = cache, package_dir = root, run = run, display_scope_version = version })
 end
 local function item(id)
   for _, value in ipairs(plugin.items) do
@@ -110,4 +119,54 @@ mode = "no-displays"
 init()
 assert(item("space-1").display == nil, "missing display data must fall back to unscoped items")
 assert(item("space-6").display == nil)
+-- Version 2 uses exact IDs even when names collide, and keeps independent
+-- optimistic highlights on other displays.
+mode = "duplicate"
+init(2)
+assert(item("space-1").display == "id:uuid-main")
+assert(item("space-6").display == "id:uuid-secondary")
+assert(item("space-6").visible and item("space-6").state == "active", "active empty secondary is visible")
+local click_updates = plugin.handlers["space-2"].click({ button = 1 })
+assert(item("space-2").state == "active")
+assert(item("space-6").state == "active" and not update_for(click_updates, "space-6"))
+
+mode = "duplicate"
+init()
+assert(item("space-1").display:find("^spaceman%-unavailable:"), "old hosts must hide duplicate names")
+assert(item("space-6").display:find("^spaceman%-unavailable:"))
+
+mode = "blank-active"
+init(2)
+assert(item("space-6").visible and item("space-6").state == "inactive", "empty secondary gets inactive fallback")
+assert(not item("space-7").visible)
+
+mode = "default"
+init(2)
+clock = clock + 3
+mode = "single-display"
+local disconnected = plugin.on_event({ type = "tick" })
+assert(update_for(disconnected, "space-6").display:find("^spaceman%-unavailable:"))
+clock = clock + 3
+mode = "default"
+local reconnected = plugin.on_event({ type = "tick" })
+assert(update_for(reconnected, "space-6").display == "id:uuid-secondary")
+clock = clock + 3
+mode = "no-displays"
+plugin.on_event({ type = "tick" })
+assert(item("space-6").display == "id:uuid-secondary", "failed mapping retains scope")
+clock = clock + 3
+mode = "unassigned"
+local cleared = plugin.on_event({ type = "tick" })
+assert(update_for(cleared, "space-6").display == false and item("space-6").display == nil)
+
+mode = "default"
+init()
+clock = clock + 3
+mode = "unassigned"
+local legacy = plugin.on_event({ type = "tick" })
+assert(item("space-6").display == "Secondary Display", "legacy host cannot clear scope")
+assert(not update_for(legacy, "space-6") or update_for(legacy, "space-6").display == nil)
+mode = "unassigned"
+init(2)
+assert(item("space-6").display == nil, "initial declarations never contain false")
 print("spaceman-workspaces monitor test passed")
