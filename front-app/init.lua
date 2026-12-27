@@ -12,7 +12,6 @@ end
 
 local settings = {
   refresh_interval = 1,
-  foreground = "#cdd6f4",
 }
 
 local APP_ICONS = {
@@ -47,7 +46,7 @@ local item = {
   position = "left",
   content = row_content(":default:", ""),
   visible = false,
-  style = { foreground = settings.foreground },
+  style = { foreground = "#cdd6f4" },
 }
 
 local next_refresh = 0
@@ -122,7 +121,6 @@ return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
-    item.style.foreground = settings.foreground
     next_refresh = 0
   end,
   items = { item },

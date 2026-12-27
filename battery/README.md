@@ -11,8 +11,6 @@ barman plugin install github:olisikh/barman-plugins/battery
 | Key | Default | Description |
 | --- | --- | --- |
 | `refresh_interval` | `60` | Seconds between `pmset` updates |
-| `foreground` | `#7dcfff` | Text and icon color |
-| `padding` | `6` | Item padding |
 | `full_threshold` | `90` | Percent at or above which the full icon is used |
 | `high_threshold` | `65` | Percent at or above which `icon_high` is used |
 | `medium_threshold` | `40` | Percent at or above which `icon_medium` is used |
@@ -25,5 +23,7 @@ barman plugin install github:olisikh/barman-plugins/battery
 | `icon_charging` | `{ kind = "sf_symbol", value = "battery.100.bolt" }` | Icon while connected to AC power |
 
 Thresholds are clamped to 0–100 and evaluated in descending order (`full`, `high`, `medium`, `low`). Default icons use SF Symbols so the capacity levels and charging battery share one visual style. Each icon setting also accepts a glyph string or the structured `{ kind = ..., value = ... }` form supported by Barman.
+
+The item defaults to the `#7dcfff` foreground and 6px padding. Override its appearance with Barman item styles.
 
 Pinned checkouts can be reused offline.

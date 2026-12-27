@@ -13,6 +13,8 @@ end
 
 local plugin = dofile("init.lua")
 plugin.init({ refresh_interval = 60 }, { run = run })
+assert(plugin.items[1].style.foreground == "#7dcfff")
+assert(plugin.items[1].style.padding == 6)
 
 local function tick()
   now = now + 61

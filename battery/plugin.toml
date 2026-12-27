@@ -5,8 +5,6 @@ entrypoint = "init.lua"
 
 [defaults]
 refresh_interval = 60
-foreground = "#7dcfff"
-padding = 6
 full_threshold = 90
 high_threshold = 65
 medium_threshold = 40

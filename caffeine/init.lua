@@ -1,6 +1,5 @@
 local settings = {
   refresh_interval = 2,
-  foreground = "#fab387",
   error_color = "#f7768e",
 }
 
@@ -16,9 +15,8 @@ local item = {
   position = "right",
   content = { type = "icon", icon = icon_off },
   visible = true,
-  foreground = settings.foreground,
   state = "normal",
-  style = { foreground = settings.foreground },
+  style = { foreground = "#fab387" },
   states = {
     error = { foreground = settings.error_color },
   },
@@ -62,12 +60,6 @@ local function active_pid()
   local output = run("pmset -g assertions")
   if not output then return nil end
   return tonumber(output:match("pid%s+(%d+)%(caffeinate%)"))
-end
-
-local function apply_style()
-  item.foreground = settings.foreground
-  item.style.foreground = settings.foreground
-  item.states.error.foreground = settings.error_color or "#f7768e"
 end
 
 local function render(active, state)
@@ -191,7 +183,7 @@ return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
-    apply_style()
+    item.states.error.foreground = settings.error_color or "#f7768e"
     pending = nil
     error_until = 0
     next_refresh = 0

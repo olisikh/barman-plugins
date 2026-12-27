@@ -5,14 +5,7 @@ entrypoint = "init.lua"
 
 [defaults]
 refresh_interval = 60
-foreground = "#a9b1d6"
 warning = "#e0af68"
 critical = "#f7768e"
-icon_font = "CodexBar Provider Icons"
-icon_size = 15
-font_name = "JetBrainsMonoNF-Bold"
-font_size = 13
-two_line_font_size = 10
-row_gap = 0
 codexbar_path = ""
 jq_path = ""

@@ -1,5 +1,5 @@
 local cache = assert(os.getenv("TEST_CACHE"))
-local config = { refresh_interval = 3, cpu_color = "#e0af68", memory_color = "#ff9e64", font_name = "Menlo", font_size = 10, padding = 5, width = 68, row_gap = 1 }
+local config = { refresh_interval = 3 }
 local now, fail = 100, false
 os.time = function() return now end
 local function run(command)
@@ -11,8 +11,16 @@ local function run(command)
 end
 local plugin = dofile("init.lua")
 plugin.init(config, {cache_dir=cache, run=run})
-assert(plugin.items[1].content.children[1].text:find("10.0%%"))
-assert(plugin.items[1].content.children[2].text:find("20.0%%"))
+local item = plugin.items[1]
+assert(item.style.width == 68 and item.style.padding == 5)
+assert(item.content.id == "rows" and item.content.gap == 0)
+assert(item.content.children[1].id == "cpu")
+assert(item.content.children[1].style.foreground == "#e0af68")
+assert(item.content.children[1].style.font.name == "JetBrainsMonoNF-Bold")
+assert(item.content.children[2].id == "memory")
+assert(item.content.children[2].style.foreground == "#ff9e64")
+assert(item.content.children[1].text:find("10.0%%"))
+assert(item.content.children[2].text:find("20.0%%"))
 assert(#plugin.on_event({type="tick"}) == 0)
 now = 104
 assert(#plugin.on_event({type="tick"}) == 0)
@@ -20,4 +28,5 @@ now, fail = 108, true
 local failed = plugin.on_event({type="tick"})[1]
 assert(failed.content.children[1].text:find("--", 1, true))
 assert(failed.content.children[2].text:find("--", 1, true))
+assert(failed.content.id == "rows" and failed.content.children[1].id == "cpu")
 print("cpu_memory fixture passed")

@@ -1,15 +1,11 @@
 local settings = {
   refresh_interval = 5,
-  foreground = "#a6e3a1",
-  label_color = "#cdd6f4",
   max_chars = 43,
   scroll_speed = 1,
   scroll_step = 1,
   animation_interval_ms = 100,
-  font_size = 13,
   error_color = "#f7768e",
   pending_color = "#9399b2",
-  artwork_size = 64,
 }
 
 local control_font = { name = "JetBrainsMonoNF-Bold", size = 16 }
@@ -21,23 +17,23 @@ local icon = {
   position = "left",
   content = { type = "icon", icon = ":spotify:" },
   visible = false,
-  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = app_icon_font } },
+  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = app_icon_font } },
 }
 local prev = {
   id = "prev", position = "left", content = { type = "icon", icon = "󰒮" }, visible = false,
-  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = control_font } },
+  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = control_font } },
 }
 local play = {
   id = "play", position = "left", content = { type = "icon", icon = "󰐊" }, visible = false,
-  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = control_font } },
+  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = control_font } },
 }
 local next_item = {
   id = "next", position = "left", content = { type = "icon", icon = "󰒭" }, visible = false,
-  style = { foreground = settings.foreground, padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = settings.foreground, font = control_font } },
+  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = control_font } },
 }
 local label = {
   id = "label", position = "left", content = { type = "text", text = "" }, visible = false,
-  style = { foreground = settings.label_color, padding = { left = 6, right = 6, top = 2, bottom = 2 }, font = label_font },
+  style = { foreground = "#cdd6f4", padding = { left = 6, right = 6, top = 2, bottom = 2 }, font = label_font },
 }
 
 local items = { icon, prev, play, next_item, label }
@@ -212,24 +208,23 @@ local function popup_button(id, action, symbol)
     action = action,
     icon = { kind = "sf_symbol", value = symbol },
     style = {
-      foreground = settings.foreground,
+      foreground = "#a6e3a1",
       background = "#313244",
       padding = { left = 8, right = 8, top = 4, bottom = 4 },
       corner_radius = 6,
-      icon = { color = settings.foreground, size = 15 },
+      icon = { color = "#a6e3a1", size = 15 },
     },
     states = {
       hover = { background = "#45475a" },
       pressed = { background = "#585b70" },
+      error = { foreground = settings.error_color or "#f7768e", icon = { color = settings.error_color or "#f7768e" } },
+      pending = { foreground = settings.pending_color or "#9399b2", icon = { color = settings.pending_color or "#9399b2" } },
     },
   }
 end
 
 local function artwork_size()
-  local value = math.floor(tonumber(settings.artwork_size) or 64)
-  if value < 8 then return 8 end
-  if value > 512 then return 512 end
-  return value
+  return 64
 end
 
 local function build_popup()
@@ -269,19 +264,13 @@ local function build_popup()
               type = "text",
               id = "title",
               text = current_title or "",
-              style = {
-                foreground = "#ffffff",
-                font = { name = "JetBrainsMonoNF-Bold", size = tonumber(settings.font_size) or 13 },
-              },
+              style = { foreground = "#ffffff", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
             },
             {
               type = "text",
               id = "artist",
               text = current_artist or "",
-              style = {
-                foreground = "#a6adc8",
-                font = { name = "JetBrainsMonoNF-Bold", size = math.max(10, (tonumber(settings.font_size) or 13) - 1) },
-              },
+              style = { foreground = "#a6adc8", font = { name = "JetBrainsMonoNF-Bold", size = 12 } },
             },
             {
               type = "row",
@@ -485,34 +474,13 @@ local function scroll_label(now, updates)
   end
 end
 
-local function clone(value)
-  if type(value) ~= "table" then return value end
-  local copy = {}
-  for key, entry in pairs(value) do copy[key] = clone(entry) end
-  return copy
-end
-
 local function apply_settings()
   local error_color = settings.error_color or "#f7768e"
   local pending_color = settings.pending_color or "#9399b2"
   for _, item in ipairs(items) do
-    local style = item.style
-    if item.id == "label" then
-      style.foreground = settings.label_color
-      style.font = { name = "JetBrainsMonoNF-Bold", size = tonumber(settings.font_size) or 13 }
-    else
-      style.foreground = settings.foreground
-      if style.icon then style.icon.color = settings.foreground end
-    end
-    local function variant(color)
-      local copy = clone(style)
-      copy.foreground = color
-      if copy.icon then copy.icon.color = color end
-      return copy
-    end
     item.states = item.states or {}
-    item.states.error = variant(error_color)
-    item.states.pending = variant(pending_color)
+    item.states.error = { foreground = error_color, icon = { color = error_color } }
+    item.states.pending = { foreground = pending_color, icon = { color = pending_color } }
   end
 end
 

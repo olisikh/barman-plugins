@@ -11,6 +11,7 @@ barman plugin install github:olisikh/barman-plugins/front-app
 | Key | Default | Description |
 | --- | --- | --- |
 | `refresh_interval` | `1` | Seconds between frontmost app checks |
-| `foreground` | `#cdd6f4` | Icon and label color |
+
+The item defaults to the `#cdd6f4` foreground. Override its appearance with Barman item styles.
 
 Pinned checkouts can be reused offline.

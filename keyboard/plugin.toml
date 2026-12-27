@@ -6,5 +6,3 @@ entrypoint = "init.lua"
 [defaults]
 refresh_interval = 2
 icon = "⌨"
-foreground = "#a9b1d6"
-padding = 6

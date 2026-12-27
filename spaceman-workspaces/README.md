@@ -15,13 +15,25 @@ barman plugin install github:olisikh/barman-plugins/spaceman-workspaces
 | `refresh_interval` | `2` | Seconds between Spaceman state checks |
 | `hide_empty` | `true` | Hide inactive workspaces without windows |
 | `max_icons` | `4` | Maximum app icons shown per workspace |
-| `active_color` | `#f38ba8` | Active workspace number color |
-| `active_label_color` | `#cdd6f4` | Active workspace app-icon color |
-| `inactive_color` | `#585b70` | Inactive workspace color |
-| `workspace_font` | `JetBrainsMonoNF-Bold` | Workspace number font |
-| `font_size` | `13` | Workspace number size |
-| `app_icon_font` | `sketchybar-app-font` | App icon font |
-| `app_icon_size` | `13` | App icon size |
-| `error_color` | `#f7768e` | Failed workspace-switch color |
+| `active_color` | `#f38ba8` | Semantic active workspace-number color |
+| `active_label_color` | `#cdd6f4` | Semantic active workspace app-icon color |
+| `inactive_color` | `#585b70` | Semantic inactive workspace color |
+| `error_color` | `#f7768e` | Semantic failed workspace-switch color |
+
+Appearance is provided by Barman styles. Each workspace item has a stable item ID (`space-1`…`space-10`, `secondary-space-1`…`secondary-space-10`) and named content nodes `workspace-number` and `workspace-apps`. For example:
+
+```toml
+[items."spaceman-workspaces.space-1".style]
+font = { name = "JetBrainsMonoNF-Bold", size = 13 }
+icon = { font = { name = "sketchybar-app-font", size = 13 } }
+
+[items."spaceman-workspaces.space-1".nodes.workspace-number.style]
+font = { name = "JetBrainsMonoNF-Bold", size = 13 }
+
+[items."spaceman-workspaces.space-1".nodes.workspace-apps.style]
+font = { name = "sketchybar-app-font", size = 13 }
+```
+
+The `inactive`, `active`, and `error` state styles are semantic markers supplied by the plugin. Their state-specific colors remain applied on top of user base styles, so base typography/color overrides do not erase them. The workspace number and app-icon nodes can also be styled separately.
 
 Requires a Barman host supporting item `display`, `spaceman` on `PATH`, and `jq` for reading status, runtime displays, and `workspace-state.json`. Pinned checkouts can be reused offline.

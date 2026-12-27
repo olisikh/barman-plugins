@@ -13,8 +13,6 @@ end
 local settings = {
   refresh_interval = 2,
   icon = "⌨",
-  foreground = "#a9b1d6",
-  padding = 6,
 }
 
 local item = {
@@ -22,8 +20,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon, ""),
   visible = false,
-  padding = settings.padding,
-  foreground = settings.foreground,
+  style = { foreground = "#a9b1d6", padding = 6 },
 }
 
 local next_refresh = 0
@@ -96,12 +93,6 @@ local function short_label(layout)
   return string.upper(string.sub(layout, 1, 2))
 end
 
-local function apply_style()
-  current_icon = settings.icon or "⌨"
-  item.foreground = settings.foreground
-  item.padding = tonumber(settings.padding) or 6
-end
-
 local function refresh(force)
   local now = os.time()
   if not force and now < next_refresh then return nil end
@@ -134,7 +125,7 @@ return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
-    apply_style()
+    current_icon = settings.icon or "⌨"
     next_refresh = 0
     refresh(true)
   end,

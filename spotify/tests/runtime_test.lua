@@ -20,7 +20,7 @@ local function run(command)
   return "", false
 end
 local plugin = dofile(root .. "/init.lua")
-plugin.init({refresh_interval=5, foreground="#a6e3a1", label_color="#cdd6f4", max_chars=43, font_size=13, error_color="#f7768e", pending_color="#9399b2"}, {cache_dir=cache, package_dir=root, run=run})
+plugin.init({refresh_interval=5, max_chars=43, error_color="#f7768e", pending_color="#9399b2"}, {cache_dir=cache, package_dir=root, run=run})
 local function tick()
   now = now + 6
   return plugin.on_event({type="tick"}) or {}

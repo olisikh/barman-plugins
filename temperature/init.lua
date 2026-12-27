@@ -12,7 +12,6 @@ end
 
 local settings = {
   refresh_interval = 5,
-  foreground = "#f9e2af",
 }
 
 local thermometer_icon = { kind = "sf_symbol", value = "thermometer.medium" }
@@ -22,7 +21,7 @@ local item = {
   position = "right",
   content = row_content(thermometer_icon, "--"),
   visible = true,
-  style = { foreground = settings.foreground },
+  style = { foreground = "#f9e2af" },
 }
 
 local next_refresh = 0
@@ -88,7 +87,6 @@ return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
-    item.style.foreground = settings.foreground
     history = {}
     last_text = "--"
     next_refresh = 0
