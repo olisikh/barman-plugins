@@ -39,8 +39,8 @@ font = { name = "JetBrainsMonoNF-Bold", size = 11 }
 icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }
 margin = { right = 5 }
 
-[items."codexbar.status".nodes."usage-lines".style]
-gap = 2
+[items."codexbar.status".nodes."usage-line-2".style]
+margin = { top = 2 }
 
 [items."codexbar.status".style]
 foreground = "#a9b1d6"
@@ -59,9 +59,7 @@ foreground = "#f7768e"
 foreground = "#f7768e"
 ```
 
-The `usage-lines` column has stable ID `usage-lines` and declares `content.gap = 0` as its fallback. On Barman hosts with node `style.gap` support, users can override the vertical line spacing using that node style; `style.gap` is non-inherited and takes precedence over the content fallback. The `row_gap` plugin setting is removed. Icon-to-text spacing uses a node `margin` style with a 5pt default.
-
-**Host dependency:** node `style.gap` support must be present in the Barman host for the `gap` style override to take effect. On older hosts the declared content gap fallback still renders, but user overrides of `style.gap` are not available.
+The `usage-lines` column has no vertical separation by default. To add space only when a second line exists, set a top margin on `usage-line-2`. Icon-to-text spacing uses the provider icon's right margin, with a 5pt default. The `row_gap` plugin setting is removed.
 
 ## Behavior and known differences
 

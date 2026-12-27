@@ -22,6 +22,12 @@ padding = 8
 [items."wifi.status".nodes."wifi-icon".style]
 icon = { size = 15, color = "#89b4fa" }
 
+[items."wifi.status".nodes."wifi-icon".states.online.style]
+margin = { right = 5 }
+
+[items."wifi.status".nodes.download.states.online.style]
+margin = { top = 2 }
+
 [items."wifi.status".nodes.upload.style]
 font = { name = "Menlo", size = 11 }
 foreground = "#a6e3a1"
@@ -32,9 +38,7 @@ foreground = "#a6e3a1"
 width = 38
 ```
 
-Online/offline width selection is semantic item state, not runtime width mutation. Initial offline content declares all node IDs (`wifi-icon`, `rates`, `upload`, and `download`); the rate leaves are empty and the row gap is zero, so the visible layout remains icon-only. Online content uses the same IDs and the default row gap. The offline named-state width default is `34`; the ordinary item style width default is `104`.
-
-The `layout` row gap default is `5`, and the `rates` column gap default is `0`, preserving the existing layout. Both containers have stable node IDs for gap styling when supported by the host. The current host configuration reference does not yet support `style.gap`; see `cpu_memory/README.md` for the minimal host change needed. Until then these content gap defaults remain effective and are not plugin settings.
+Online/offline width selection is semantic item state, not runtime width mutation. Initial offline content declares all node IDs (`wifi-icon`, `rates`, `upload`, and `download`); the rate leaves are empty, so the visible layout remains icon-only. Online content gives the icon a default 5-point right margin. Override its `online` state margin to change that separation without adding spacing offline. Use the download node's `online` state top margin for separation between rate lines. The offline named-state width default is `34`; the ordinary item style width default is `104`.
 
 Requires `route` and `netstat` on `PATH` (standard macOS locations are included). Pinned checkouts can be reused offline.
 

@@ -37,14 +37,17 @@ local function icon_leaf(online)
     type = "icon",
     id = "wifi-icon",
     icon = { kind = "sf_symbol", value = online and "wifi" or "wifi.slash" },
+    state = online and "online" or "offline",
+    states = { online = { margin = { right = 5 } } },
     style = { foreground = "#7aa2f7", icon = { color = "#7aa2f7", size = 13 } },
   }
 end
 
-local function text_leaf(id, text)
+local function text_leaf(id, text, online)
   return {
     type = "text",
     id = id,
+    state = online and "online" or "offline",
     text = text,
     style = { foreground = "#7aa2f7", font = { name = "JetBrainsMonoNF-Bold", size = 10 } },
   }
@@ -54,7 +57,7 @@ local function online_content(up, down)
   return {
     type = "row",
     id = "layout",
-    gap = 5,
+    gap = 0,
     align = "center",
     children = {
       icon_leaf(true),
@@ -64,8 +67,8 @@ local function online_content(up, down)
         gap = 0,
         align = "start",
         children = {
-          text_leaf("upload", "↑ " .. up),
-          text_leaf("download", "↓ " .. down),
+          text_leaf("upload", "↑ " .. up, true),
+          text_leaf("download", "↓ " .. down, true),
         },
       },
     },
@@ -86,8 +89,8 @@ local function offline_content()
         gap = 0,
         align = "start",
         children = {
-          text_leaf("upload", ""),
-          text_leaf("download", ""),
+          text_leaf("upload", "", false),
+          text_leaf("download", "", false),
         },
       },
     },
