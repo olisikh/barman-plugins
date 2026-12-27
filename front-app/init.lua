@@ -78,13 +78,13 @@ local function interval()
 end
 
 local function front_app_name()
-  local asn = run("lsappinfo front 2>/dev/null")
-  if not asn then return nil end
+  local asn, found = run("lsappinfo front 2>/dev/null")
+  if not found or not asn then return nil end
   asn = trim(asn)
   if asn == "" then return nil end
-  local output = run("lsappinfo info -only name '" .. asn:gsub("'", "'\\''") .. "' 2>/dev/null")
-  if not output then return nil end
-  local name = output:match('^"(.-)"') or trim(output:match("^([^%s]+)") or "")
+  local output, ok = run("lsappinfo info -only name " .. shell_quote(asn) .. " 2>/dev/null")
+  if not ok or not output then return nil end
+  local name = trim(output):match('^"LSDisplayName"%s*=%s*"(.*)"$')
   if not name or name == "" then return nil end
   return name
 end
