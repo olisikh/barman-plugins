@@ -1,29 +1,29 @@
 # Rex
 
-One icon for [Rex](https://www.superlogical.com/rex) program activity on this Mac:
+One `:rex:` icon for activity reported by panes on the connected [Rex](https://www.superlogical.com/rex) server. It uses `sketchybar-app-font`, the Rex CLI (tested with 1.0.1), and no macOS Accessibility permission.
 
-| Icon | Meaning |
+| Rex icon color | Meaning |
 | --- | --- |
-| Terminal | Rex is quit or its Dock icon has no unread activity. |
-| Amber badged bell | A pane is waiting for input, finished, or failed and Rex hasn't marked it seen. |
-| Muted slashed bell | Barman can't read the badge. Check Accessibility and Rex's Dock icon settings. |
+| Normal bar color | No new activity to check. |
+| Amber | A pane is waiting for input, permission, or credentials. |
+| Pink | A pane reported an error. |
+| Green | A pane reported that it finished. |
+| Muted gray | The CLI or its server is unavailable. The plugin never starts the server. |
 
-Click the icon to open Rex. Barman mirrors Rex's Dock badge and never marks activity seen itself. No notification text is read or displayed.
+Click the icon to open Rex. Right-click and select **Mark Rex activity seen** to acknowledge the reports in Barman without changing anything in Rex. Until acknowledged, a report stays highlighted while it is current. Waiting takes priority over errors, then completions. A new report can light the icon again.
+
+Barman tracks this activity locally while the plugin is running; Rex's CLI does not expose the app's read/unread state. At startup, existing requests for input are shown, but old errors and completions are ignored. The plugin polls placed terminal panes and can miss reports that are replaced between polls. It does not read pane output or display report titles and messages.
 
 ## Setup
 
-1. In Rex, enable **Settings → Notifications → Program Activity → Badge Dock icon**, including the activity types you want to see. Keep Rex's Dock icon enabled under **General → App Icon**.
-2. In macOS **System Settings → Privacy & Security → Accessibility**, allow the Barman executable running the bar. For a CLI launch, macOS may attribute the request to the terminal or launcher. Restart the bar if permission changes aren't picked up. The plugin does not request permission on its own.
-3. Install the plugin:
+Install `sketchybar-app-font` and the Rex CLI, then run:
 
-   ```sh
-   barman plugin install github:olisikh/barman-plugins/rex
-   ```
-
-Rex's local Dock badge is the source of truth, so this covers the sessions shown by Rex.app, including any connected remote sessions whose activity it badges. The `rex` CLI is not required.
+```sh
+barman plugin install github:olisikh/barman-plugins/rex
+```
 
 ```toml
 [plugins.rex]
-refresh_interval = 3   # seconds; minimum 1
-unread_color = "#f9e2af"
+refresh_interval = 3 # seconds; minimum 1
+# rex_path = "/opt/homebrew/bin/rex" # optional; otherwise uses PATH or the Rex.app bundle
 ```

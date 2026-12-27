@@ -5,4 +5,3 @@ entrypoint = "init.lua"
 
 [defaults]
 refresh_interval = 3
-unread_color = "#f9e2af"
