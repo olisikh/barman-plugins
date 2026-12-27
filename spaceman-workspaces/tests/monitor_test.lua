@@ -1,11 +1,35 @@
 local root = assert(os.getenv("TEST_PACKAGE"))
 local cache = assert(os.getenv("TEST_CACHE"))
+local support = assert(os.getenv("SPACEMAN_APPLICATION_SUPPORT"))
+os.execute("mkdir -p " .. cache)
 local clock = 100
+local workspace_list_calls = 0
+local launched_command = nil
 local mode = "default"
 os.time = function() return clock end
 
 local function run(command)
+  if command:find("config get per_display_workspaces") then
+    if mode:find("per%-display") or mode == "debug-failed" or mode == "secondary-disconnected" then return "true\n", true end
+    if mode == "probe-failed" then return "", false end
+    return "false\n", true
+  end
+  if command:find("ctl debug") then
+    if mode == "debug-failed" then return "", false end
+    if mode == "secondary-disconnected" then return "uuid-main\t1\n__OK__\n", true end
+    return "uuid-main\t1\nuuid-secondary\t1\n__OK__\n", true
+  end
+  if command:find("nohup") then launched_command=command; return "", true end
+  if command:find("workspace%-state%.json") then
+    local state=io.open(support .. "/workspace-state.json", "r")
+    if not state then return "__OK__\n", true end
+    state:close()
+    local pipe=assert(io.popen(command .. " 2>&1", "r")); local out=pipe:read("*a"); local ok,_,code=pipe:close()
+    return out, ok == true or code == 0
+  end
+  if command:find("ps %-p") then return "/Applications/Terminal.app/Contents/MacOS/Terminal\n", true end
   if command:find("spaceman workspaces list %-%-json") then
+    workspace_list_calls = workspace_list_calls + 1
     local monitors = {
       [1] = "main",
       [2] = "main",
@@ -49,9 +73,6 @@ local function run(command)
   if command:find("active_workspaces") then
     if mode == "blank-active" then return "1\n__OK__\n", true end
     return "1\n6\n__OK__\n", true
-  end
-  if command:find("workspace%-state%.json") then
-    return "__OK__\n", true
   end
   return "", false
 end
@@ -169,4 +190,60 @@ assert(not update_for(legacy, "space-6") or update_for(legacy, "space-6").displa
 mode = "unassigned"
 init(2)
 assert(item("space-6").display == nil, "initial declarations never contain false")
+
+local function write_state(json)
+  local file=assert(io.open(support .. "/workspace-state.json", "w")); file:write(json); file:close()
+end
+mode="per-display"
+write_state([=[{"slots":[[],[{"binding":{"state":"bound","app":{"pid":44},"window_id":144}}]],"floating":[],"fronts":[["uuid-secondary","Secondary"]],"display_pools":[{"selector":"Secondary","slots":[[{"binding":{"state":"bound","app":{"pid":55},"window_id":255}}]],"floating":[]}]}]=])
+init(2)
+assert(item("space-1").state=="active" and item("secondary-space-1").state=="active", "runtime debug may report workspace 1 active on both displays")
+assert(item("secondary-space-1").content.children[2].text==":terminal:", "secondary icon comes from its own pool")
+local before_lists=workspace_list_calls
+mode="debug-failed"; clock=clock+3
+plugin.on_event({type="tick"})
+assert(workspace_list_calls==before_lists, "known per-display mode must not fall back when debug fails")
+assert(item("secondary-space-1").display=="id:uuid-secondary")
+mode="probe-failed"; clock=clock+3
+plugin.on_event({type="tick"})
+assert(workspace_list_calls==before_lists, "a failed config probe retains known per-display mode")
+
+mode="per-display"
+write_state([=[{"slots":[],"floating":[],"fronts":[["uuid-secondary","Secondary"]],"display_pools":[{"selector":"Secondary","slots":[[],[{"binding":{"state":"bound","app":{"pid":55},"window_id":266}}]],"floating":[]}]}]=])
+clock=clock+3
+local content_updates=plugin.on_event({type="tick"})
+assert(update_for(content_updates,"secondary-space-2") and update_for(content_updates,"secondary-space-2").content.children[2].text==":terminal:", "changed pool icons emit content updates")
+
+plugin.handlers["secondary-space-2"].click({button=1})
+assert(launched_command and launched_command:find("switch%-target 2 %-%-window 266"), "secondary click uses its pool window")
+local first_launch=launched_command
+plugin.handlers["secondary-space-1"].click({button=1})
+assert(launched_command==first_launch, "pending actions serialize clicks across displays")
+local status_seq=tonumber(launched_command:match("switch_(%d+)%.status"))
+assert(status_seq, "click writes async status file")
+local status=assert(io.open(cache.."/switch_"..status_seq..".status","w")); status:write("1\n"); status:close()
+clock=clock+1
+local failure=plugin.on_event({type="tick"})
+assert(item("secondary-space-2").state=="error" and update_for(failure,"secondary-space-2").state=="error", "failed click retains error feedback")
+
+mode="secondary-disconnected"; clock=clock+4
+local disconnected=plugin.on_event({type="tick"})
+assert(item("secondary-space-1").visible==false and update_for(disconnected,"secondary-space-1").visible==false)
+mode="per-display"
+write_state([=[{"slots":[],"floating":[]}]=])
+clock=clock+3
+plugin.on_event({type="tick"})
+assert(item("secondary-space-1").display=="id:uuid-secondary", "reconnected empty placeholder pool remains safe")
+
+mode="default"; clock=clock+3
+local global_updates=plugin.on_event({type="tick"})
+assert(not item("secondary-space-1").visible and update_for(global_updates,"secondary-space-1").visible == false,
+  "switching to global mode hides secondary pool items")
+
+mode="no-displays"
+init(2)
+assert(item("space-1").display == nil and item("space-1").state == "active")
+local unscoped_click=plugin.handlers["space-2"].click({button=1})
+assert(item("space-1").state == "inactive" and update_for(unscoped_click,"space-1"),
+  "unscoped global clicks clear the previous optimistic active state")
 print("spaceman-workspaces monitor test passed")
