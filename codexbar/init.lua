@@ -122,7 +122,9 @@ local function content_for(provider, line1, line2)
     kind = "glyph",
     value = icon_for(provider),
   }
-  local text_style = { font = { name = settings.font_name, size = tonumber(settings.font_size) or 10 } }
+  local single_line = not line2 or line2 == ""
+  local text_size = single_line and settings.font_size or settings.two_line_font_size
+  local text_style = { font = { name = settings.font_name, size = tonumber(text_size) or (single_line and 13 or 10) } }
   local text = { type = "text", text = line1, style = text_style }
   local lines = { text }
   if line2 and line2 ~= "" then lines[#lines + 1] = { type = "text", text = line2, style = text_style } end
@@ -209,7 +211,8 @@ return {
     settings.icon_font = settings.icon_font or "CodexBar Provider Icons"
     settings.icon_size = tonumber(settings.icon_size) or 15
     settings.font_name = settings.font_name or "JetBrainsMonoNF-Bold"
-    settings.font_size = tonumber(settings.font_size) or 9
+    settings.font_size = tonumber(settings.font_size) or 13
+    settings.two_line_font_size = tonumber(settings.two_line_font_size) or 10
     item.style.foreground = settings.foreground or "#a9b1d6"
     item.states.warning.foreground = settings.warning or "#e0af68"
     item.states.critical.foreground = settings.critical or "#f7768e"
