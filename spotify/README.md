@@ -41,7 +41,7 @@ Users can restyle the popup root and control nodes without editing the plugin:
 [items."spotify.label".popup.style]
 background = "#181825"
 padding = 16
-corner_radius = 12
+border = { radius = 12 }
 
 [items."spotify.label".popup.nodes.play.style]
 background = "#f5c2e7"
