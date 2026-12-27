@@ -2,7 +2,7 @@
 
 A [Barman](https://github.com/olisikh/barman) workspace widget for [Spaceman](https://github.com/anomalyco/spaceman). It shows workspaces 1–10, highlights the active workspace, shows app icons for occupied workspaces using `sketchybar-app-font`, and clicks optimistically switch to the workspace (or focus its window), rolling back to an error state if the command fails.
 
-On multi-display setups, each workspace item is scoped to the monitor assigned in Spaceman (`main`, `secondary`, or a display name/UUID) using `spaceman displays` and the Barman item `display` contract. Each display bar therefore shows only that display’s workspaces and active state; workspaces for a disconnected display stay hidden. If no active or occupied workspace is reported for a connected display, its first assigned workspace remains visible but inactive. Hosts with display-scope version 2 use display IDs, including for displays with duplicate names; older hosts use unique names and hide ambiguous assignments. A temporary mapping failure preserves the last known scope.
+When `per_display_workspaces` is off, the plugin retains the global workspace mapping behavior based on Spaceman's configured workspace-to-monitor map. When it is on, this plugin supports a bounded two-display setup: the existing `space-1..10` IDs are the main display pool and `secondary-space-1..10` are the secondary pool. Runtime active workspaces come from `spaceman ctl debug`; workspace icons and window targets come from the matching pool in `workspace-state.json`. Configured workspace monitor mappings are deliberately ignored in this mode. Secondary items are declared hidden and shown only when a live secondary display and an unambiguous pool are available. Hosts with display-scope version 2 use physical display IDs; older hosts use display names. Missing or ambiguous runtime/pool data fails closed rather than borrowing state from another display. This is bounded two-display support, not general support for more than one secondary display. Empty-workspace clicks use Spaceman's normal `switch` command; occupied workspace clicks use `switch-target` with a window ID.
 
 ```sh
 barman plugin install github:olisikh/barman-plugins/spaceman-workspaces
@@ -24,4 +24,4 @@ barman plugin install github:olisikh/barman-plugins/spaceman-workspaces
 | `app_icon_size` | `13` | App icon size |
 | `error_color` | `#f7768e` | Failed workspace-switch color |
 
-Requires a Barman host supporting item `display`, `spaceman` on `PATH`, and `jq` for reading its status, display/workspace assignments, and `workspace-state.json`. Pinned checkouts can be reused offline.
+Requires a Barman host supporting item `display`, `spaceman` on `PATH`, and `jq` for reading status, runtime displays, and `workspace-state.json`. Pinned checkouts can be reused offline.

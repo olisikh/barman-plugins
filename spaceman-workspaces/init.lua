@@ -49,7 +49,9 @@ local context = nil
 local action_seq = 0
 local pending_action = nil
 local error_sid = nil
+local error_item_id = nil
 local error_until = 0
+local last_per_display = nil
 local check_pending
 
 local function trim(value)
@@ -120,14 +122,14 @@ local function row_content(icon, text)
   }
 end
 
-local function make_item(sid)
+local function make_item(sid, id, visible)
   local icon_font = font(settings.workspace_font, tonumber(settings.font_size) or 13)
   local label_font = font(settings.app_icon_font, tonumber(settings.app_icon_size) or 11)
   return {
-    id = "space-" .. sid,
+    id = id or ("space-" .. sid),
     position = "left",
     content = row_content(tostring(sid), ""),
-    visible = true,
+    visible = visible ~= false,
     state = "inactive",
     style = {
       foreground = settings.inactive_color,
@@ -155,10 +157,10 @@ end
 local function configure()
   for key in pairs(items) do items[key] = nil end
   for key in pairs(handlers) do handlers[key] = nil end
-  for sid = 1, 10 do
-    local item = make_item(sid)
+  local function add_workspace(sid, id, is_secondary)
+    local item = make_item(sid, id, not is_secondary)
     items[#items + 1] = item
-    handlers["space-" .. sid] = {
+    handlers[id] = {
       click = function(event)
         if event.button ~= 1 then return {} end
         local now = os.time()
@@ -167,14 +169,15 @@ local function configure()
           if pending_action then return {} end
         end
         if not context or not context.cache_dir then return {} end
-        local wid = window_ids[sid]
+        local wid = window_ids[id]
         local command
         if wid then
           command = "spaceman ctl switch-target " .. sid .. " --window " .. wid
         else
           command = "spaceman ctl switch " .. sid
         end
-        local previous_state = items[sid] and items[sid].state or "inactive"
+        local item_index = is_secondary and 10 + sid or sid
+        local previous_state = items[item_index] and items[item_index].state or "inactive"
         error_sid = nil
         error_until = 0
         action_seq = action_seq + 1
@@ -184,6 +187,7 @@ local function configure()
         context.run("nohup /bin/sh -c " .. shell_quote(body) .. " >/dev/null 2>&1 < /dev/null &")
         pending_action = {
           sid = sid,
+          item_id = id,
           previous_state = previous_state,
           status_file = status_file,
           deadline = now + 5,
@@ -191,11 +195,14 @@ local function configure()
         -- Return the whole optimistic workspace state immediately; waiting for
         -- the next refresh would leave the previous workspace highlighted too.
         local updates = {}
-        for other_sid = 1, 10 do
-          local item = items[other_sid]
-          if item and (not items[sid].display or item.display == items[sid].display) then
-            local target_state = other_sid == sid and "active" or "inactive"
-            local target_visible = item.visible or other_sid == sid
+        for _, item in ipairs(items) do
+          local is_workspace = item.position == "left" and item.id ~= "separator"
+          local same_scope = is_workspace and (item.id == id
+            or (items[item_index].display and item.display == items[item_index].display)
+            or (not items[item_index].display and not is_secondary and item.id:match("^space%-%d+$")))
+          if same_scope then
+            local target_state = item.id == id and "active" or "inactive"
+            local target_visible = item.visible or item.id == id
             if item.state ~= target_state or item.visible ~= target_visible then
               item.state = target_state
               item.visible = target_visible
@@ -211,6 +218,8 @@ local function configure()
       end,
     }
   end
+  for sid = 1, 10 do add_workspace(sid, "space-" .. sid, false) end
+  for sid = 1, 10 do add_workspace(sid, "secondary-space-" .. sid, true) end
   local separator = {
     id = "separator",
     position = "left",
@@ -343,6 +352,86 @@ local function app_icon(pid)
   return APP_ICONS[name] or ":default:"
 end
 
+local function parse_workspace_windows(output)
+  if not output then return nil end
+  local by_workspace, ok = {}, false
+  for line in output:gmatch("[^\n]+") do
+    line = trim(line)
+    if line == "__OK__" then ok = true elseif line ~= "" then
+      local workspace, pid, window = line:match("^(%d+)\t(%-?%d*)\t(%-?%d*)$")
+      workspace = tonumber(workspace)
+      if workspace then
+        local info = by_workspace[workspace] or { pids = {}, window_ids = {} }
+        by_workspace[workspace] = info
+        pid, window = tonumber(pid or ""), tonumber(window or "")
+        if pid then info.pids[#info.pids + 1] = pid end
+        if window then info.window_ids[#info.window_ids + 1] = window end
+      end
+    end
+  end
+  if not ok then return nil end
+  return by_workspace
+end
+
+local function runtime_displays()
+  local active_output = run([[spaceman ctl debug 2>/dev/null | jq -er 'if (.displays | type) == "array" then (.displays[] | [.id, (.workspace | tostring)] | @tsv), "__OK__" else error("invalid") end' 2>/dev/null]])
+  local display_output = run([[spaceman displays 2>/dev/null | jq -er 'if type == "array" then (.[] | [.id, .name, (if .is_main then "true" else "false" end)] | @tsv), "__OK__" else error("invalid") end' 2>/dev/null]])
+  if not active_output or not display_output then return nil end
+  local physical, runtime, seen = {}, {}, {}
+  local ok = false
+  for line in display_output:gmatch("[^\n]+") do
+    if trim(line) == "__OK__" then ok = true else
+      local id, name, main = line:match("^([^\t]*)\t([^\t]*)\t([^\t]*)$")
+      if not id or id == "" or physical[id] then return nil end
+      physical[id] = { id=id, name=name, main=main == "true" }
+    end
+  end
+  if not ok then return nil end
+  ok = false
+  for line in active_output:gmatch("[^\n]+") do
+    if trim(line) == "__OK__" then ok = true else
+      local id, workspace = line:match("^([^\t]*)\t(%d+)$")
+      if not id or not physical[id] or seen[id] then return nil end
+      seen[id] = true
+      local d = physical[id]
+      runtime[#runtime+1] = {id=id,name=d.name,main=d.main,workspace=tonumber(workspace)}
+    end
+  end
+  if not ok or #runtime < 1 or #runtime > 2 then return nil end
+  local main_count, secondary_count = 0, 0
+  for _, d in ipairs(runtime) do if d.main then main_count=main_count+1 else secondary_count=secondary_count+1 end end
+  if main_count ~= 1 or secondary_count > 1 then return nil end
+  if not supports_display_ids() then
+    local names = {}
+    for _, d in pairs(physical) do if d.name ~= "" then names[d.name]=(names[d.name] or 0)+1 end end
+    for _, d in ipairs(runtime) do if d.name == "" or names[d.name] ~= 1 then return nil end end
+  end
+  return runtime
+end
+
+local function per_display_windows(display)
+  local pool_expression
+  if display.main then
+    pool_expression = "."
+  else
+    local id = '"' .. display.id:gsub('"', '\\"') .. '"'
+    pool_expression = ". as $root | ($root.fronts // [] | map(select(.[0] == " .. id .. ") | .[1]) | if length > 1 then error(\"ambiguous front\") elif length == 1 then .[0] else null end) as $front | ($root.display_pools // [] | map(select((.selector == \"Secondary\") or (((.selector | type) == \"object\") and .selector.Preferred == " .. id .. ") or (.selector == $front))) | if length == 1 then .[0] elif length == 0 and (($root.display_pools // []) | length) == 0 then {slots:[],floating:[]} else error(\"missing or ambiguous pool\") end)"
+  end
+  local expression = "(" .. pool_expression .. " | ([((.slots // []) | to_entries[] | .key as $i | .value[]? | select(.binding.state == \"bound\") | [($i + 1),.binding.app.pid,.binding.window_id]), ((.floating // [])[]? | [.[1],.[0].app.pid,.[0].window_id])] | .[] | @tsv)), \"__OK__\""
+  local output = run("jq -er '" .. expression .. "' " .. shell_quote(state_file()) .. " 2>/dev/null")
+  return parse_workspace_windows(output)
+end
+
+local function per_display_mode()
+  local output = run("spaceman config get per_display_workspaces 2>/dev/null")
+  if output then
+    local value = trim(output)
+    if value == "true" then last_per_display = true; return true end
+    if value == "false" then last_per_display = false; return false end
+  end
+  return last_per_display
+end
+
 check_pending = function(now)
   if not pending_action then return nil end
   local status = read_status(pending_action.status_file)
@@ -354,13 +443,67 @@ check_pending = function(now)
     return nil
   end
   error_sid = action.sid
+  error_item_id = action.item_id or ("space-" .. action.sid)
   error_until = now + 3
-  local item = items[action.sid]
+  local item
+  for _, candidate in ipairs(items) do if candidate.id == error_item_id then item = candidate; break end end
   if item then
     item.state = "error"
     return { { id = item.id, state = "error" } }
   end
   return nil
+end
+
+local function refresh_per_display(now, updates)
+  local displays = runtime_displays()
+  if not displays then return #updates > 0 and updates or nil end
+  local all_windows = {}
+  for _, display in ipairs(displays) do
+    local windows = per_display_windows(display)
+    if not windows then return #updates > 0 and updates or nil end
+    all_windows[display.id] = windows
+  end
+  local connected_secondary = false
+  for _, display in ipairs(displays) do
+    if not display.main then connected_secondary = true end
+    local windows = all_windows[display.id]
+    local scope = supports_display_ids() and "id:" .. display.id or display.name
+    for sid = 1, 10 do
+      local index = (display.main and 0 or 10) + sid
+      local item = items[index]
+      local info = windows[sid] or {pids={},window_ids={}}
+      local icons, count = "", 0
+      for _, pid in ipairs(info.pids) do
+        if count >= max_icons() then break end
+        local icon = app_icon(pid)
+        if icon then icons=icons..icon; count=count+1 end
+      end
+      local occupied = #info.pids > 0 or #info.window_ids > 0
+      local active = display.workspace == sid
+      local state = active and "active" or "inactive"
+      if pending_action and pending_action.item_id == item.id then state="active" end
+      if error_item_id == item.id and now < error_until then state="error" end
+      local visible = active or occupied or not settings.hide_empty
+      local update = {id=item.id}
+      local changed = false
+      if item.display ~= scope then item.display=scope; update.display=scope; changed=true end
+      if item.content.children[2].text ~= icons then
+        local next_content=row_content(tostring(sid),icons)
+        item.content=next_content; update.content=next_content; changed=true
+      end
+      if item.state ~= state then item.state=state; update.state=state; changed=true end
+      if item.visible ~= visible then item.visible=visible; update.visible=visible; changed=true end
+      window_ids[item.id]=info.window_ids[1]
+      if changed then updates[#updates+1]=update end
+    end
+  end
+  if not connected_secondary then
+    for sid=1,10 do
+      local item=items[10+sid]
+      if item.visible then item.visible=false; updates[#updates+1]={id=item.id,visible=false} end
+    end
+  end
+  return #updates > 0 and updates or nil
 end
 
 refresh = function(force)
@@ -369,14 +512,28 @@ refresh = function(force)
   if pending_action then return #updates > 0 and updates or nil end
   if error_sid and now >= error_until then
     error_sid = nil
+    error_item_id = nil
     error_until = 0
     next_refresh = 0
   end
   if not force and now < next_refresh then return #updates > 0 and updates or nil end
   next_refresh = now + interval()
 
+  local per_display = per_display_mode()
+  if per_display == true then return refresh_per_display(now, updates) end
+  if per_display == nil then return #updates > 0 and updates or nil end
+
+  for sid = 1, 10 do
+    local item = items[10 + sid]
+    window_ids[item.id] = nil
+    if item.visible then
+      item.visible = false
+      updates[#updates + 1] = { id = item.id, visible = false }
+    end
+  end
+
   local active = active_workspaces()
-  if not active then return nil end
+  if not active then return #updates > 0 and updates or nil end
   local displays = workspace_displays()
   if displays then last_displays = displays end
   local function update_display(item, sid, update)
@@ -447,9 +604,10 @@ refresh = function(force)
     local visible = is_active or occupied or not settings.hide_empty
       or (scope and first[scope] == sid and not has_visible[scope]) or false
     local state = is_active and "active" or "inactive"
-    if pending_action and pending_action.sid == sid then state = "active" end
-    if error_sid == sid and now < error_until then state = "error" end
     local item = items[sid]
+    local item_id = "space-" .. sid
+    if pending_action and pending_action.item_id == item_id then state = "active" end
+    if error_item_id == item_id and now < error_until then state = "error" end
     if item then
       local update = { id = item.id }
       local changed = update_display(item, sid, update)
@@ -460,7 +618,7 @@ refresh = function(force)
       end
       if item.state ~= state then item.state = state; update.state = state; changed = true end
       if item.visible ~= visible then item.visible = visible; update.visible = visible; changed = true end
-      window_ids[sid] = info.window_ids[1]
+      window_ids[item_id] = info.window_ids[1]
       if changed then updates[#updates + 1] = update end
     end
   end
@@ -473,11 +631,13 @@ return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
+    last_per_display = nil
     configure()
     window_ids = {}
     last_displays = nil
     pending_action = nil
     error_sid = nil
+    error_item_id = nil
     error_until = 0
     next_refresh = 0
     refresh(true)
