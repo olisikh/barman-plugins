@@ -27,11 +27,12 @@ CodexBar is polled on the configured interval. Provider cycling uses the last su
 | `icon_font` | `CodexBar Provider Icons` | Font family used for mapped provider glyphs |
 | `icon_size` | `15` | Provider glyph size in points |
 | `font_name` | `JetBrainsMonoNF-Bold` | Usage line font family |
-| `font_size` | `10` | Usage line font size |
+| `font_size` | `13` | Usage font size for providers with one line (including error messages) |
+| `two_line_font_size` | `10` | Usage line font size for providers with two lines |
 | `codexbar_path` | auto-detected | Explicit CodexBar executable path |
 | `jq_path` | auto-detected | Explicit `jq` executable path |
 
-Barman's global and per-item style overrides can restyle the widget. The item reports `normal`, `warning`, `critical`, and `error` states; these named-state colors are applied by the host after theme and per-item styles.
+Set these font sizes in the plugin's configuration; metric text uses explicit fonts independent of item-level font overrides. Existing `font_size` overrides now apply to single-line providers; set `two_line_font_size` to customize two-line providers. The item reports `normal`, `warning`, `critical`, and `error` states; these named-state colors are applied by the host after theme and per-item styles.
 
 ## Behavior and known differences
 
