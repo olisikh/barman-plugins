@@ -29,7 +29,7 @@ All selected plugins from the repository share one checkout, cache entry, and lo
 
 ## Upgrading renamed plugins
 
-The collection now uses hyphens for multiword plugin IDs. If your config uses either of these old IDs, update the collection selection (or package path), the `[plugins]` settings key, and any layout or item override keys before running `barman plugin update`:
+The collection now uses hyphens for multiword plugin IDs. If your config uses either of these old IDs, update the collection selection (or package path), the `[plugins]` settings key, layout entries, and plugin-qualified style selectors before running `barman plugin update`:
 
 | Old plugin ID | New plugin ID | Item IDs |
 | --- | --- | --- |
@@ -44,13 +44,13 @@ Appearance keys previously placed under `[plugins.<id>]` no longer affect these 
 
 | Plugin settings removed | Style destination |
 | --- | --- |
-| `calendar`, `keyboard`, `volume`, `battery`: `foreground`, `padding` | The corresponding item's `style.foreground` and `style.padding` |
-| `caffeine`, `front-app`, `temperature`: `foreground` | The corresponding item's `style.foreground` |
-| `spaceman-workspaces`: `workspace_font`, `font_size`, `app_icon_font`, `app_icon_size` | `spaceman` workspace item style and its `workspace-number` / `workspace-apps` node styles |
-| `spotify`: `foreground`, `label_color`, `font_size`, `artwork_size` | Spotify item and popup node styles; set both `width` and `height` on the `art` node |
-| `cpu_memory`: `cpu_color`, `memory_color`, `font_name`, `font_size`, `padding`, `width`, `row_gap` | `resources.utilization` item and `cpu`, `memory` node styles; use the memory node's top margin for row spacing |
-| `wifi`: `color`, `font_name`, `font_size`, `icon_size`, `padding`, `width`, `offline_width`, `gap`, `row_gap` | `wifi.status` item and node styles; use the online icon's right margin and the download node's top margin for spacing |
-| `codexbar`: `foreground`, `font_name`, `font_size`, `two_line_font_size`, `icon_font`, `icon_size`, `row_gap` | `codexbar.status` item and node styles; use the second line's top margin for row spacing and the `usage-lines` states for font sizes |
+| `calendar`, `keyboard`, `volume`, `battery`: `foreground`, `padding` | `[style."item[plugin=<id>]"]` `foreground` and `padding` |
+| `caffeine`, `front-app`, `temperature`: `foreground` | `[style."item[plugin=<id>]"]` `foreground` |
+| `spaceman-workspaces`: `workspace_font`, `font_size`, `app_icon_font`, `app_icon_size` | `[style."item[plugin=spaceman]"]`, `#workspace-number`, and `#workspace-apps` selectors |
+| `spotify`: `foreground`, `label_color`, `font_size`, `artwork_size` | `[style."item[plugin=spotify]"]` and popup descendant selectors; set both `width` and `height` on the popup `#art` node |
+| `cpu_memory`: `cpu_color`, `memory_color`, `font_name`, `font_size`, `padding`, `width`, `row_gap` | `[style."item[plugin=resources]"]` plus `#cpu` and `#memory` selectors; use the memory node's top margin for row spacing |
+| `wifi`: `color`, `font_name`, `font_size`, `icon_size`, `padding`, `width`, `offline_width`, `gap`, `row_gap` | `[style."item[plugin=wifi]"]` plus `#wifi-icon`, `#upload`, and `#download`; use state selectors for online margins and offline width |
+| `codexbar`: `foreground`, `font_name`, `font_size`, `two_line_font_size`, `icon_font`, `icon_size`, `row_gap` | `[style."item[plugin=codexbar]"]` plus `#provider-icon`, `#usage-lines` state rules, and `#usage-line-2` for spacing |
 
 ## Included plugins
 

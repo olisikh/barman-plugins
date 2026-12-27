@@ -23,14 +23,14 @@ barman plugin install github:olisikh/barman-plugins/spaceman
 Appearance is provided by Barman styles. Each workspace item has a stable item ID (`space-1`…`space-10`, `secondary-space-1`…`secondary-space-10`) and named content nodes `workspace-number` and `workspace-apps`. For example:
 
 ```toml
-[items."spaceman.space-1".style]
+[style."item[plugin=spaceman]"]
 font = { name = "sketchybar-app-font", size = 13 }
 icon = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } }
 
-[items."spaceman.space-1".nodes.workspace-number.style]
+[style."item[plugin=spaceman] #workspace-number"]
 icon = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } }
 
-[items."spaceman.space-1".nodes.workspace-apps.style]
+[style."item[plugin=spaceman] #workspace-apps"]
 font = { name = "sketchybar-app-font", size = 13 }
 ```
 

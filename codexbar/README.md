@@ -29,33 +29,33 @@ CodexBar is polled on the configured interval. Provider cycling uses the last su
 Appearance is controlled through Barman styles, not plugin settings. The item declares stable node IDs `provider-icon` and `usage-lines` (with `usage-line-1` and `usage-line-2` text nodes). The `usage-lines` node reports `one_line` or `two_line`, with defaults of 13pt and 10pt respectively. Override typography by node semantic state, for example:
 
 ```toml
-[items."codexbar.status".nodes."usage-lines".states.one_line.style]
+[style."item[plugin=codexbar] #usage-lines[state=one_line]"]
 font = { name = "JetBrainsMonoNF-Bold", size = 15 }
 
-[items."codexbar.status".nodes."usage-lines".states.two_line.style]
+[style."item[plugin=codexbar] #usage-lines[state=two_line]"]
 font = { name = "JetBrainsMonoNF-Bold", size = 11 }
 
-[items."codexbar.status".nodes."provider-icon".style]
+[style."item[plugin=codexbar] #provider-icon"]
 icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }
 margin = { right = 5 }
 
-[items."codexbar.status".nodes."usage-line-2".style]
+[style."item[plugin=codexbar] #usage-line-2"]
 margin = { top = 2 }
 
-[items."codexbar.status".style]
+[style."item[plugin=codexbar]"]
 foreground = "#a9b1d6"
 ```
 
 The item reports `normal`, `warning`, `critical`, and `error` states. `warning` and `critical` remain semantic marker settings; colors and all typography/icon/spacing appearance belong in styles. Because a user base item `foreground` style is applied after plugin state defaults, it also overrides the plugin's warning/critical colors. Configure state colors explicitly in dotfiles when they should remain distinct:
 
 ```toml
-[items."codexbar.status".states.warning.style]
+[style."item[plugin=codexbar][state=warning]"]
 foreground = "#e0af68"
 
-[items."codexbar.status".states.critical.style]
+[style."item[plugin=codexbar][state=critical]"]
 foreground = "#f7768e"
 
-[items."codexbar.status".states.error.style]
+[style."item[plugin=codexbar][state=error]"]
 foreground = "#f7768e"
 ```
 

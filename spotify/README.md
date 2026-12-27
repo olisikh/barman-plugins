@@ -27,31 +27,32 @@ scroll_speed = 3
 scroll_step = 1
 ```
 
-Appearance is provided by Barman styles, not plugin configuration. Stable item IDs are `spotify.icon`, `spotify.prev`, `spotify.play`, `spotify.next`, and `spotify.label`. The popup node IDs are `popup_root`, `art`, `meta`, `title`, `artist`, `controls`, `prev`, `play`, and `next`. For example:
+Appearance is provided by Barman styles, not plugin configuration. Stable item IDs are `spotify.icon`, `spotify.prev`, `spotify.play`, `spotify.next`, and `spotify.label`. Playback controls declare the semantic class `control`, and the app icon declares `app-icon`. The popup node IDs are `popup_root`, `art`, `meta`, `title`, `artist`, `controls`, `prev`, `play`, and `next`. For example:
 
 ```toml
-[items."spotify.label".style]
+[style."item[plugin=spotify]#label"]
 foreground = "#cdd6f4"
 font = { name = "JetBrainsMonoNF-Bold", size = 13 }
 
-[items."spotify.play".style]
+[style."item[plugin=spotify].control"]
 foreground = "#a6e3a1"
+padding = 1
 icon = { color = "#a6e3a1", font = { name = "JetBrainsMonoNF-Bold", size = 16 } }
 
-[items."spotify.label".popup.style]
+[style."item[plugin=spotify]#label > popup"]
 background = "#1e1e2e"
 padding = 12
 border = { radius = 10 }
 
-[items."spotify.label".popup.nodes.title.style]
+[style."item[plugin=spotify]#label > popup #title"]
 foreground = "#ffffff"
 font = { name = "JetBrainsMonoNF-Bold", size = 13 }
 
-[items."spotify.label".popup.nodes.artist.style]
+[style."item[plugin=spotify]#label > popup #artist"]
 foreground = "#a6adc8"
 font = { name = "JetBrainsMonoNF-Bold", size = 12 }
 
-[items."spotify.label".popup.nodes.art.style]
+[style."item[plugin=spotify]#label > popup #art"]
 width = 64
 height = 64
 border = { radius = 8 }
@@ -66,16 +67,16 @@ Barman does not expose the rendered text width to plugins, so `max_chars` is a c
 Users can restyle the popup root and control nodes without editing the plugin:
 
 ```toml
-[items."spotify.label".popup.style]
+[style."item[plugin=spotify]#label > popup"]
 background = "#181825"
 padding = 16
 border = { radius = 12 }
 
-[items."spotify.label".popup.nodes.play.style]
+[style."item[plugin=spotify]#label > popup #play"]
 background = "#f5c2e7"
 foreground = "#1e1e2e"
 
-[items."spotify.label".popup.nodes.play.states.hover.style]
+[style."item[plugin=spotify]#label > popup #play[state=hover]"]
 background = "#f5e0dc"
 ```
 Requires Spotify, `curl` for artwork downloads, and macOS AppleScript automation access. On first use, allow the macOS Automation prompt for Spotify once; the plugin leaves the request open long enough to answer it, and macOS remembers the permission. Pinned checkouts can be reused offline; cached artwork persists in the plugin cache directory. Artwork download failures use the bundled placeholder and do not block controls or metadata.

@@ -17,8 +17,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon, os.date(settings.format)),
   visible = true,
-  padding = 6,
-  foreground = "#ffffff",
+  style = { foreground = "#ffffff", padding = 6 },
 }
 
 return {
