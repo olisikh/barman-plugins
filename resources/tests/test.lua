@@ -12,6 +12,7 @@ end
 local plugin = dofile("init.lua")
 plugin.init(config, {cache_dir=cache, run=run})
 local item = plugin.items[1]
+assert(item.id == "utilization")
 assert(item.style.width == 68 and item.style.padding == 5)
 assert(item.content.id == "rows" and item.content.gap == 0)
 assert(item.content.children[1].id == "cpu")
@@ -26,7 +27,8 @@ now = 104
 assert(#plugin.on_event({type="tick"}) == 0)
 now, fail = 108, true
 local failed = plugin.on_event({type="tick"})[1]
+assert(failed.id == "utilization")
 assert(failed.content.children[1].text:find("--", 1, true))
 assert(failed.content.children[2].text:find("--", 1, true))
 assert(failed.content.id == "rows" and failed.content.children[1].id == "cpu")
-print("cpu_memory fixture passed")
+print("resources fixture passed")

@@ -27,6 +27,17 @@ barman plugin remove calendar
 
 All selected plugins from the repository share one checkout, cache entry, and lockfile pin. Each selected plugin still has its own manifest ID, settings table, layout items, and plugin cache directory.
 
+## Upgrading renamed plugins
+
+The collection now uses hyphens for multiword plugin IDs. If your config uses either of these old IDs, update the collection selection (or package path), the `[plugins]` settings key, and any layout or item override keys before running `barman plugin update`:
+
+| Old plugin ID | New plugin ID | Item IDs |
+| --- | --- | --- |
+| `spaceman-workspaces` | `spaceman` | Replace the `spaceman-workspaces.` prefix with `spaceman.`. |
+| `cpu_memory` | `resources` | Replace `cpu_memory.stats` with `resources.utilization`. |
+
+Apply the config changes and run `barman plugin update` together. An ordinary reload or restart still uses the old checkout until the update succeeds, so the renamed plugins may be unavailable in the meantime. If the bar is stopped, restart it after the update with `barman server restart`.
+
 ## Migrating appearance settings
 
 Appearance keys previously placed under `[plugins.<id>]` no longer affect these plugins. Move custom values to Barman item or node styles before updating; unknown plugin keys may still be accepted without affecting appearance. Semantic state colors and behavioral settings remain plugin settings. The plugin READMEs show style examples.
@@ -35,9 +46,9 @@ Appearance keys previously placed under `[plugins.<id>]` no longer affect these 
 | --- | --- |
 | `calendar`, `keyboard`, `volume`, `battery`: `foreground`, `padding` | The corresponding item's `style.foreground` and `style.padding` |
 | `caffeine`, `front-app`, `temperature`: `foreground` | The corresponding item's `style.foreground` |
-| `spaceman-workspaces`: `workspace_font`, `font_size`, `app_icon_font`, `app_icon_size` | Workspace item style and its `workspace-number` / `workspace-apps` node styles |
+| `spaceman-workspaces`: `workspace_font`, `font_size`, `app_icon_font`, `app_icon_size` | `spaceman` workspace item style and its `workspace-number` / `workspace-apps` node styles |
 | `spotify`: `foreground`, `label_color`, `font_size`, `artwork_size` | Spotify item and popup node styles; set both `width` and `height` on the `art` node |
-| `cpu_memory`: `cpu_color`, `memory_color`, `font_name`, `font_size`, `padding`, `width`, `row_gap` | `cpu_memory.stats` item and `cpu`, `memory` node styles; use the memory node's top margin for row spacing |
+| `cpu_memory`: `cpu_color`, `memory_color`, `font_name`, `font_size`, `padding`, `width`, `row_gap` | `resources.utilization` item and `cpu`, `memory` node styles; use the memory node's top margin for row spacing |
 | `wifi`: `color`, `font_name`, `font_size`, `icon_size`, `padding`, `width`, `offline_width`, `gap`, `row_gap` | `wifi.status` item and node styles; use the online icon's right margin and the download node's top margin for spacing |
 | `codexbar`: `foreground`, `font_name`, `font_size`, `two_line_font_size`, `icon_font`, `icon_size`, `row_gap` | `codexbar.status` item and node styles; use the second line's top margin for row spacing and the `usage-lines` states for font sizes |
 
@@ -50,10 +61,11 @@ Appearance keys previously placed under `[plugins.<id>]` no longer affect these 
 | Calendar | `calendar` |
 | Clock | `clock` |
 | CodexBar | `codexbar` |
-| CPU / memory | `cpu_memory` |
+| Resources (CPU / memory) | `resources` |
 | Front app | `front-app` |
 | Keyboard layout | `keyboard` |
-| Spaceman workspaces | `spaceman-workspaces` |
+| Rex notifications | [`rex`](rex/) |
+| Spaceman workspaces | `spaceman` |
 | Spotify | `spotify` |
 | Temperature | `temperature` |
 | Volume | `volume` |

@@ -41,7 +41,7 @@ icon = { color = "#a6e3a1", font = { name = "JetBrainsMonoNF-Bold", size = 16 } 
 [items."spotify.label".popup.style]
 background = "#1e1e2e"
 padding = 12
-corner_radius = 10
+border = { radius = 10 }
 
 [items."spotify.label".popup.nodes.title.style]
 foreground = "#ffffff"
@@ -54,7 +54,7 @@ font = { name = "JetBrainsMonoNF-Bold", size = 12 }
 [items."spotify.label".popup.nodes.art.style]
 width = 64
 height = 64
-corner_radius = 8
+border = { radius = 8 }
 ```
 
 The `error` and `pending` state styles remain supplied by the plugin as semantic markers and use `error_color` and `pending_color`; host styles can customize those state styles. Popup controls also expose stable named nodes for styling. Artwork has an intrinsic 64×64 default required by Barman's image content contract; set the `art` node's style width and height to change its displayed size.
@@ -63,4 +63,19 @@ Sub-second animation requires a Barman version that supports animation events an
 
 Barman does not expose the rendered text width to plugins, so `max_chars` is a character-based approximation rather than automatic pixel-width detection. Adjust it to suit the widget width and font.
 
+Users can restyle the popup root and control nodes without editing the plugin:
+
+```toml
+[items."spotify.label".popup.style]
+background = "#181825"
+padding = 16
+border = { radius = 12 }
+
+[items."spotify.label".popup.nodes.play.style]
+background = "#f5c2e7"
+foreground = "#1e1e2e"
+
+[items."spotify.label".popup.nodes.play.states.hover.style]
+background = "#f5e0dc"
+```
 Requires Spotify, `curl` for artwork downloads, and macOS AppleScript automation access. On first use, allow the macOS Automation prompt for Spotify once; the plugin leaves the request open long enough to answer it, and macOS remembers the permission. Pinned checkouts can be reused offline; cached artwork persists in the plugin cache directory. Artwork download failures use the bundled placeholder and do not block controls or metadata.

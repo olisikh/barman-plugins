@@ -259,4 +259,4 @@ assert(item("space-1").display == nil and item("space-1").state == "active")
 local unscoped_click=plugin.handlers["space-2"].click({button=1})
 assert(item("space-1").state == "inactive" and update_for(unscoped_click,"space-1"),
   "unscoped global clicks clear the previous optimistic active state")
-print("spaceman-workspaces monitor test passed")
+print("spaceman monitor test passed")

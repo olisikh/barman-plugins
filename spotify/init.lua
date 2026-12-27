@@ -211,7 +211,7 @@ local function popup_button(id, action, symbol)
       foreground = "#a6e3a1",
       background = "#313244",
       padding = { left = 8, right = 8, top = 4, bottom = 4 },
-      corner_radius = 6,
+      border = { radius = 6 },
       icon = { color = "#a6e3a1", size = 15 },
     },
     states = {
@@ -237,8 +237,7 @@ local function build_popup()
     style = {
       background = "#1e1e2e",
       padding = 12,
-      corner_radius = 10,
-      border = { color = "#89b4fa", width = 1 },
+      border = { color = "#89b4fa", width = 1, radius = 10 },
     },
     content = {
       type = "row",
@@ -253,7 +252,7 @@ local function build_popup()
           width = size,
           height = size,
           fit = "cover",
-          style = { corner_radius = 8 },
+          style = { border = { radius = 8 } },
         },
         {
           type = "column",

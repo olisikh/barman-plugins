@@ -72,7 +72,7 @@ local function refresh(force)
 end
 
 item = {
-  id = "stats",
+  id = "utilization",
   position = "right",
   content = content("--", "--"),
   visible = true,

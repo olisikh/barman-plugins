@@ -1,0 +1,23 @@
+[layout]
+left = [
+  "spaceman.space-1",
+  "spaceman.space-2",
+  "spaceman.space-3",
+  "spaceman.space-4",
+  "spaceman.space-5",
+  "spaceman.space-6",
+  "spaceman.space-7",
+  "spaceman.space-8",
+  "spaceman.space-9",
+  "spaceman.space-10",
+  "spaceman.secondary-space-1",
+  "spaceman.secondary-space-2",
+  "spaceman.secondary-space-3",
+  "spaceman.secondary-space-4",
+  "spaceman.secondary-space-5",
+  "spaceman.secondary-space-6",
+  "spaceman.secondary-space-7",
+  "spaceman.secondary-space-8",
+  "spaceman.secondary-space-9",
+  "spaceman.secondary-space-10",
+]
