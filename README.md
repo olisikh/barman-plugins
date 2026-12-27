@@ -50,6 +50,7 @@ Apply the config changes and run `barman plugin update` together. An ordinary re
 | Resources (CPU / memory) | `resources` |
 | Front app | `front-app` |
 | Keyboard layout | `keyboard` |
+| Rex notifications | [`rex`](rex/) |
 | Spaceman workspaces | `spaceman` |
 | Spotify | `spotify` |
 | Temperature | `temperature` |
