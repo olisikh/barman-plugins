@@ -1,9 +1,9 @@
-# cpu_memory.barman
+# resources.barman
 
 A [Barman](https://github.com/olisikh/barman) plugin that shows CPU usage and memory usage as two colored rows, matching the existing Barman status layout.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/cpu_memory
+barman plugin install github:olisikh/barman-plugins/resources
 ```
 
 ## Settings

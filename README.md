@@ -27,6 +27,17 @@ barman plugin remove calendar
 
 All selected plugins from the repository share one checkout, cache entry, and lockfile pin. Each selected plugin still has its own manifest ID, settings table, layout items, and plugin cache directory.
 
+## Upgrading renamed plugins
+
+The collection now uses hyphens for multiword plugin IDs. If your config uses either of these old IDs, update the collection selection (or package path), the `[plugins]` settings key, and any layout or item override keys before running `barman plugin update`:
+
+| Old plugin ID | New plugin ID | Item IDs |
+| --- | --- | --- |
+| `spaceman-workspaces` | `spaceman` | Replace the `spaceman-workspaces.` prefix with `spaceman.`. |
+| `cpu_memory` | `resources` | Replace `cpu_memory.stats` with `resources.utilization`. |
+
+Apply the config changes and run `barman plugin update` together. An ordinary reload or restart still uses the old checkout until the update succeeds, so the renamed plugins may be unavailable in the meantime. If the bar is stopped, restart it after the update with `barman server restart`.
+
 ## Included plugins
 
 | Plugin | ID |
@@ -36,10 +47,10 @@ All selected plugins from the repository share one checkout, cache entry, and lo
 | Calendar | `calendar` |
 | Clock | `clock` |
 | CodexBar | `codexbar` |
-| CPU / memory | `cpu_memory` |
+| Resources (CPU / memory) | `resources` |
 | Front app | `front-app` |
 | Keyboard layout | `keyboard` |
-| Spaceman workspaces | `spaceman-workspaces` |
+| Spaceman workspaces | `spaceman` |
 | Spotify | `spotify` |
 | Temperature | `temperature` |
 | Volume | `volume` |

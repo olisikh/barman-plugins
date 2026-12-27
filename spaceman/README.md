@@ -1,11 +1,11 @@
-# spaceman-workspaces.barman
+# spaceman.barman
 
 A [Barman](https://github.com/olisikh/barman) workspace widget for [Spaceman](https://github.com/anomalyco/spaceman). It shows workspaces 1–10, highlights the active workspace, shows app icons for occupied workspaces using `sketchybar-app-font`, and clicks optimistically switch to the workspace (or focus its window), rolling back to an error state if the command fails.
 
 When `per_display_workspaces` is off, the plugin retains the global workspace mapping behavior based on Spaceman's configured workspace-to-monitor map. When it is on, this plugin supports a bounded two-display setup: the existing `space-1..10` IDs are the main display pool and `secondary-space-1..10` are the secondary pool. Runtime active workspaces come from `spaceman ctl debug`; workspace icons and window targets come from the matching pool in `workspace-state.json`. Configured workspace monitor mappings are deliberately ignored in this mode. Secondary items are declared hidden and shown only when a live secondary display and an unambiguous pool are available. Hosts with display-scope version 2 use physical display IDs; older hosts use display names. Missing or ambiguous runtime/pool data fails closed rather than borrowing state from another display. This is bounded two-display support, not general support for more than one secondary display. Empty-workspace clicks use Spaceman's normal `switch` command; occupied workspace clicks use `switch-target` with a window ID.
 
 ```sh
-barman plugin install github:olisikh/barman-plugins/spaceman-workspaces
+barman plugin install github:olisikh/barman-plugins/spaceman
 ```
 
 ## Settings
