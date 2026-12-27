@@ -6,35 +6,33 @@ plugin.init({ refresh_interval = 3, rex_path = "/tmp/rex's CLI" }, {
   package_dir = "/tmp/rex's plugin",
   monotonic = function() return now end,
   run = function(command)
-    if command:find("compact-glyph.js", 1, true) then
-      assert(command == "/usr/bin/osascript -l JavaScript '/tmp/rex'\\''s plugin/compact-glyph.js'")
-      return "\u{ec4b}\n", true
-    end
     commands[#commands + 1] = command
     return output, ok
   end,
 })
 
 local tick = { type = "tick" }
-local function expect(update, state, fallback)
+local function expect(update, state)
   assert(update and #update == 1, "expected one update for " .. state)
   assert(update[1].id == "status" and update[1].state == state)
+  assert(update[1].visible == (state ~= "closed"))
   local content = update[1].content
   assert(content.type == "row" and content.align == "start")
   local icon, badge = content.children[1], content.children[2]
-  assert(icon.type == "icon" and icon.icon == (fallback and ":rex:" or "\u{ec4b}"))
-  assert(fallback and not icon.style or icon.style.width == 13)
+  assert(icon.type == "icon" and icon.icon == "\u{ec4b}")
+  assert(icon.style.width == 13 and icon.style.icon.font.name == "sketchybar-app-font")
   assert(badge.style.width == 5 and badge.style.height == 5)
   assert(badge.style.background == (state == "attention" and "#ff453a" or nil))
 end
 
 local item = plugin.items[1]
 assert(#plugin.items == 1 and item.id == "status")
-assert(item.style.icon.font == "sketchybar-app-font" and not item.content.children[2].style.background)
+assert(item.visible == false and not item.content.children[2].style.background)
 assert(plugin.on_event({ type = "animation" }) == nil and #commands == 0)
 
 expect(plugin.on_event(tick), "clear") -- Do not surface old completed work.
-assert(commands[1] == "'/tmp/rex'\\''s CLI' --autostart=false --timeout 2s --color never do '/tmp/rex'\\''s plugin/snapshot.lua'")
+assert(commands[1]:find("/usr/bin/lsappinfo find bundleID=com.superlogical.rex", 1, true))
+assert(commands[1]:find("'/tmp/rex'\\''s CLI' --autostart=false --timeout 2s --color never do '/tmp/rex'\\''s plugin/snapshot.lua'", 1, true))
 
 now, output = 2, "rex-attention-v1\ndone 01:- 02\n"
 assert(plugin.on_event(tick) == nil and #commands == 1)
@@ -65,15 +63,21 @@ now, output = 30, "rex-attention-v1\n"
 expect(plugin.on_event(tick), "clear")
 now, output = 33, "rex-attention-v1\nerror 02:- 02\n"
 expect(plugin.on_event(tick), "attention") -- A new error is also badged.
+now, output = 36, "rex-app-closed\n"
+expect(plugin.on_event(tick), "closed")
+assert(plugin.handlers.status.menu_action({ action = "acknowledge" }) == nil)
+now = 39
+assert(plugin.on_event(tick) == nil)
+now, output = 42, "rex-attention-v1\nblocked 03:- 03\n"
+expect(plugin.on_event(tick), "attention") -- Reopening shows the icon again.
 
 local fresh = dofile("rex/init.lua")
 fresh.init({}, {
   package_dir = "/package",
   run = function(command)
-    if command:find("compact-glyph.js", 1, true) then return nil, false end
     assert(command:find("command -v rex", 1, true))
     return "rex-attention-v1\nblocked 03:- 01\n", true
   end,
 })
-expect(fresh.on_event(tick), "attention", true)
+expect(fresh.on_event(tick), "attention")
 print("Rex attention tests passed")

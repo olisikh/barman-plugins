@@ -1,6 +1,6 @@
 # Rex
 
-One `:rex:` icon for activity reported by panes on the connected [Rex](https://www.superlogical.com/rex) server. It uses `sketchybar-app-font`, the Rex CLI (tested with 1.0.1), and no macOS Accessibility permission.
+One Rex icon for activity reported by panes on the connected [Rex](https://www.superlogical.com/rex) server. The icon is hidden when Rex.app isn't running. The plugin uses the Rex CLI (tested with 1.0.1) and needs no macOS Accessibility permission.
 
 A red dot at the top right means a pane is waiting for input, reported an error, or finished. The Rex glyph keeps its usual color. A muted glyph means the CLI or its server is unavailable; the plugin never starts the server.
 
@@ -10,7 +10,7 @@ Barman tracks this activity locally while the plugin is running; Rex's CLI does 
 
 ## Setup
 
-Install `sketchybar-app-font` and the Rex CLI, then run:
+Install a `sketchybar-app-font` build that maps the Rex glyph to `U+EC4B` (tested with 3.0.46) and install the Rex CLI, then run:
 
 ```sh
 barman plugin install github:olisikh/barman-plugins/rex
