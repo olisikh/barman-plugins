@@ -13,8 +13,6 @@ end
 local settings = {
   format = "%a %d %b %H:%M",
   icon = "📅",
-  foreground = "#bb9af7",
-  padding = 6,
 }
 
 local item = {
@@ -22,8 +20,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon, ""),
   visible = true,
-  padding = settings.padding,
-  foreground = settings.foreground,
+  style = { foreground = "#bb9af7", padding = 6 },
 }
 
 local current_icon = settings.icon
@@ -34,12 +31,6 @@ local function date_text()
   local ok, value = pcall(os.date, format)
   if ok and type(value) == "string" and value ~= "" then return value end
   return os.date("%a %d %b %H:%M") or ""
-end
-
-local function apply_style()
-  current_icon = settings.icon or "📅"
-  item.foreground = settings.foreground
-  item.padding = tonumber(settings.padding) or 6
 end
 
 local function refresh()
@@ -53,7 +44,7 @@ end
 return {
   init = function(config)
     settings = config
-    apply_style()
+    current_icon = settings.icon or "📅"
     last_text = nil
     item.content = row_content(current_icon, "")
     refresh()

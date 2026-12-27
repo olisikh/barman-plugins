@@ -6,5 +6,3 @@ entrypoint = "init.lua"
 [defaults]
 format = "%a %d %b %H:%M"
 icon = "📅"
-foreground = "#bb9af7"
-padding = 6

@@ -5,10 +5,6 @@ local settings = {
   active_color = "#f38ba8",
   active_label_color = "#cdd6f4",
   inactive_color = "#585b70",
-  workspace_font = "JetBrainsMonoNF-Bold",
-  font_size = 13,
-  app_icon_font = "sketchybar-app-font",
-  app_icon_size = 13,
   error_color = "#f7768e",
 }
 
@@ -106,25 +102,19 @@ local function state_file()
   return base .. "/workspace-state.json"
 end
 
-local function font(name, size)
-  return { name = name, size = size }
-end
-
 local function row_content(icon, text)
   return {
     type = "row",
     gap = 2,
     align = "center",
     children = {
-      { type = "icon", icon = icon },
-      { type = "text", text = text },
+      { type = "icon", id = "workspace-number", icon = icon },
+      { type = "text", id = "workspace-apps", text = text },
     },
   }
 end
 
 local function make_item(sid, id, visible)
-  local icon_font = font(settings.workspace_font, tonumber(settings.font_size) or 13)
-  local label_font = font(settings.app_icon_font, tonumber(settings.app_icon_size) or 11)
   return {
     id = id or ("space-" .. sid),
     position = "left",
@@ -132,23 +122,29 @@ local function make_item(sid, id, visible)
     visible = visible ~= false,
     state = "inactive",
     style = {
-      foreground = settings.inactive_color,
-      font = label_font,
+      foreground = "#585b70",
+      font = { name = "sketchybar-app-font", size = 13 },
       padding = { left = 0, right = 0, top = 2, bottom = 2 },
-      icon = { color = settings.inactive_color, font = icon_font },
+      icon = { color = "#585b70", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
     },
     states = {
+      inactive = {
+        foreground = settings.inactive_color,
+        font = { name = "sketchybar-app-font", size = 13 },
+        padding = { left = 0, right = 0, top = 2, bottom = 2 },
+        icon = { color = settings.inactive_color, font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
+      },
       active = {
         foreground = settings.active_label_color,
-        font = label_font,
+        font = { name = "sketchybar-app-font", size = 13 },
         padding = { left = 0, right = 0, top = 2, bottom = 2 },
-        icon = { color = settings.active_color, font = icon_font },
+        icon = { color = settings.active_color, font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
       },
       error = {
         foreground = settings.error_color or "#f7768e",
-        font = label_font,
+        font = { name = "sketchybar-app-font", size = 13 },
         padding = { left = 0, right = 0, top = 2, bottom = 2 },
-        icon = { color = settings.error_color or "#f7768e", font = icon_font },
+        icon = { color = settings.error_color or "#f7768e", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
       },
     },
   }

@@ -5,10 +5,3 @@ entrypoint = "init.lua"
 
 [defaults]
 refresh_interval = 3
-cpu_color = "#e0af68"
-memory_color = "#ff9e64"
-font_name = "JetBrainsMonoNF-Bold"
-font_size = 10
-padding = 5
-width = 68
-row_gap = 0

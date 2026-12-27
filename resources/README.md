@@ -11,13 +11,24 @@ barman plugin install github:olisikh/barman-plugins/resources
 | Key | Default | Description |
 | --- | --- | --- |
 | `refresh_interval` | `3` | Seconds between samples |
-| `cpu_color` | `#e0af68` | CPU row color |
-| `memory_color` | `#ff9e64` | Memory row color |
-| `font_name` | `JetBrainsMonoNF-Bold` | Row font family |
-| `font_size` | `10` | Row font size |
-| `padding` | `5` | Item padding |
-| `width` | `68` | Item width in points |
-| `row_gap` | `1` | Gap between CPU and memory rows |
+
+Appearance is provided by plugin style defaults rather than plugin configuration: width `68`, padding `5`, JetBrainsMonoNF-Bold at size `10`, CPU `#e0af68`, and memory `#ff9e64`. Override the item and named nodes in Barman config, for example:
+
+```toml
+[items."cpu_memory.stats".style]
+width = 76
+padding = 8
+
+[items."cpu_memory.stats".nodes.cpu.style]
+foreground = "#89b4fa"
+font = { name = "Menlo", size = 11 }
+
+[items."cpu_memory.stats".nodes.memory.style]
+foreground = "#a6e3a1"
+margin = { top = 2 }
+```
+
+The rows have no separation by default. Set the memory node's top margin to add space between them.
 
 Uses `ps`, `vm_stat`, and `sysctl` on `PATH`. Pinned checkouts can be reused offline.
 

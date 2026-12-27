@@ -12,7 +12,7 @@ The included `config.toml` suggests placing `codexbar.status` on the right. Move
 
 - CodexBar CLI (`codexbar`) available on `PATH`, or at `/opt/homebrew/bin/codexbar` / `/usr/local/bin/codexbar`.
 - `jq` available on `PATH`, `/opt/homebrew/bin/jq`, or `/run/current-system/sw/bin/jq`.
-- The optional **CodexBar Provider Icons** font for the provider glyphs. The plugin does not distribute the font. Without it, install the font or set `icon_font` to a suitable installed font.
+- The optional **CodexBar Provider Icons** font for the provider glyphs. The plugin does not distribute the font. Without it, install the font or override the `provider-icon` node's icon font in Barman styles.
 
 CodexBar is polled on the configured interval. Provider cycling uses the last successful JSON snapshot and does not make a new network/API request. The snapshot and selected provider are stored in Barman's per-plugin cache directory.
 
@@ -21,18 +21,45 @@ CodexBar is polled on the configured interval. Provider cycling uses the last su
 | Key | Default | Description |
 | --- | --- | --- |
 | `refresh_interval` | `60` | Minimum seconds between CodexBar CLI refreshes (at least 1) |
-| `foreground` | `#a9b1d6` | Normal usage color |
-| `warning` | `#e0af68` | Color when the smallest remaining quota is at most 30% |
-| `critical` | `#f7768e` | Color at 10% or less, and for provider errors |
-| `icon_font` | `CodexBar Provider Icons` | Font family used for mapped provider glyphs |
-| `icon_size` | `15` | Provider glyph size in points |
-| `font_name` | `JetBrainsMonoNF-Bold` | Usage line font family |
-| `font_size` | `13` | Usage font size for providers with one line (including error messages) |
-| `two_line_font_size` | `10` | Usage line font size for providers with two lines |
+| `warning` | `#e0af68` | Semantic marker color when the smallest remaining quota is at most 30% |
+| `critical` | `#f7768e` | Semantic marker color at 10% or less, and for provider errors |
 | `codexbar_path` | auto-detected | Explicit CodexBar executable path |
 | `jq_path` | auto-detected | Explicit `jq` executable path |
 
-Set these font sizes in the plugin's configuration; metric text uses explicit fonts independent of item-level font overrides. Existing `font_size` overrides now apply to single-line providers; set `two_line_font_size` to customize two-line providers. The item reports `normal`, `warning`, `critical`, and `error` states; these named-state colors are applied by the host after theme and per-item styles.
+Appearance is controlled through Barman styles, not plugin settings. The item declares stable node IDs `provider-icon` and `usage-lines` (with `usage-line-1` and `usage-line-2` text nodes). The `usage-lines` node reports `one_line` or `two_line`, with defaults of 13pt and 10pt respectively. Override typography by node semantic state, for example:
+
+```toml
+[items."codexbar.status".nodes."usage-lines".states.one_line.style]
+font = { name = "JetBrainsMonoNF-Bold", size = 15 }
+
+[items."codexbar.status".nodes."usage-lines".states.two_line.style]
+font = { name = "JetBrainsMonoNF-Bold", size = 11 }
+
+[items."codexbar.status".nodes."provider-icon".style]
+icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }
+margin = { right = 5 }
+
+[items."codexbar.status".nodes."usage-line-2".style]
+margin = { top = 2 }
+
+[items."codexbar.status".style]
+foreground = "#a9b1d6"
+```
+
+The item reports `normal`, `warning`, `critical`, and `error` states. `warning` and `critical` remain semantic marker settings; colors and all typography/icon/spacing appearance belong in styles. Because a user base item `foreground` style is applied after plugin state defaults, it also overrides the plugin's warning/critical colors. Configure state colors explicitly in dotfiles when they should remain distinct:
+
+```toml
+[items."codexbar.status".states.warning.style]
+foreground = "#e0af68"
+
+[items."codexbar.status".states.critical.style]
+foreground = "#f7768e"
+
+[items."codexbar.status".states.error.style]
+foreground = "#f7768e"
+```
+
+The `usage-lines` column has no vertical separation by default. To add space only when a second line exists, set a top margin on `usage-line-2`. Icon-to-text spacing uses the provider icon's right margin, with a 5pt default. The `row_gap` plugin setting is removed.
 
 ## Behavior and known differences
 

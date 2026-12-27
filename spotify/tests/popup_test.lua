@@ -36,13 +36,12 @@ end
 
 local settings = {
   refresh_interval = 5,
-  foreground = "#a6e3a1",
-  label_color = "#cdd6f4",
   max_chars = 43,
-  font_size = 13,
   error_color = "#f7768e",
   pending_color = "#9399b2",
-  artwork_size = 64,
+  foreground = "#000000",
+  label_color = "#111111",
+  font_size = 99,
 }
 local context = { cache_dir = cache, package_dir = root, run = run }
 local plugin = dofile(root .. "/init.lua")
@@ -83,6 +82,21 @@ assert(label.popup.trigger == "hover" and label.popup.placement == "below")
 local art = find_node(label.popup.content, "art")
 assert(art and art.type == "image")
 assert(art.width == 64 and art.height == 64 and art.fit == "cover")
+assert(art.id == "art")
+assert(find_node(label.popup.content, "title").id == "title")
+assert(find_node(label.popup.content, "artist").id == "artist")
+assert(find_node(label.popup.content, "controls").id == "controls")
+assert(label.style.foreground == "#cdd6f4" and label.style.font.name == "JetBrainsMonoNF-Bold" and label.style.font.size == 13,
+  "label defaults must retain static typography and color regardless of plugin config")
+assert(label.style.padding.left == 6 and label.style.padding.right == 6 and label.style.padding.top == 2 and label.style.padding.bottom == 2)
+assert(item("icon").style.foreground == "#a6e3a1" and item("icon").style.icon.font.name == "sketchybar-app-font" and item("icon").style.icon.font.size == 15)
+assert(item("play").style.icon.font.name == "JetBrainsMonoNF-Bold" and item("play").style.icon.font.size == 16)
+assert(item("play").style.padding.left == 1 and item("play").style.padding.top == 2)
+assert(label.popup.style.background == "#1e1e2e" and label.popup.style.padding == 12 and label.popup.style.border.radius == 10)
+assert(label.popup.style.border.color == "#89b4fa" and label.popup.style.border.width == 1)
+assert(find_node(label.popup.content, "art").style.border.radius == 8)
+assert(find_node(label.popup.content, "title").style.foreground == "#ffffff" and find_node(label.popup.content, "title").style.font.size == 13)
+assert(find_node(label.popup.content, "artist").style.foreground == "#a6adc8" and find_node(label.popup.content, "artist").style.font.size == 12)
 assert(art.source:sub(1, #cache + 1) == cache .. "/", art.source)
 assert(art.source:match("/artwork_[0-9a-f]+%.jpg$"), art.source)
 local artwork_file = assert(io.open(art.source, "rb"))
@@ -95,7 +109,11 @@ local next_button = find_node(label.popup.content, "next")
 assert(prev_button.action == "previous" and prev_button.icon.kind == "sf_symbol")
 assert(play_button.action == "play_pause" and play_button.icon.value == "pause.fill")
 assert(next_button.action == "next" and next_button.icon.kind == "sf_symbol")
-assert(play_button.states and play_button.states.hover and play_button.states.pressed)
+assert(play_button.style.background == "#313244" and play_button.style.padding.left == 8 and play_button.style.padding.top == 4)
+assert(play_button.style.icon.color == "#a6e3a1" and play_button.style.icon.size == 15)
+assert(play_button.states and play_button.states.hover.background == "#45475a" and play_button.states.pressed.background == "#585b70")
+assert(play_button.states.pending and play_button.states.error)
+assert(play_button.states.pending.foreground == "#9399b2" and play_button.states.error.foreground == "#f7768e")
 
 local old_source = art.source
 title = "Song Two"

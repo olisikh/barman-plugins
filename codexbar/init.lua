@@ -108,33 +108,44 @@ local item = {
   position = "right",
   visible = true,
   state = "normal",
-  style = { foreground = "#9ece6a" },
+  style = { foreground = "#a9b1d6" },
   states = {
     warning = { foreground = "#e0af68" },
     critical = { foreground = "#f7768e" },
     error = { foreground = "#f7768e" },
   },
-  content = { type = "text", text = "CodexBar: --" },
+  content = {
+    type = "row",
+    children = {
+      { type = "icon", id = "provider-icon", icon = { kind = "glyph", value = icon_for("codex") }, style = { icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }, margin = { right = 5 } } },
+      { type = "column", id = "usage-lines", gap = 0, state = "two_line", align = "start", states = {
+        one_line = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
+        two_line = { font = { name = "JetBrainsMonoNF-Bold", size = 10 } },
+      }, children = {
+        { type = "text", id = "usage-line-1", text = "CodexBar: --" },
+        { type = "text", id = "usage-line-2", text = "" },
+      } },
+    },
+  },
 }
 
 local function content_for(provider, line1, line2)
-  local icon = {
-    kind = "glyph",
-    value = icon_for(provider),
-  }
   local single_line = not line2 or line2 == ""
-  local text_size = single_line and settings.font_size or settings.two_line_font_size
-  local text_style = { font = { name = settings.font_name, size = tonumber(text_size) or (single_line and 13 or 10) } }
-  local text = { type = "text", text = line1, style = text_style }
-  local lines = { text }
-  if line2 and line2 ~= "" then lines[#lines + 1] = { type = "text", text = line2, style = text_style } end
+  local lines = {
+    { type = "text", id = "usage-line-1", text = line1 },
+  }
+  if not single_line then
+    lines[#lines + 1] = { type = "text", id = "usage-line-2", text = line2 }
+  end
   return {
     type = "row",
-    gap = 5,
     align = "center",
     children = {
-      { type = "icon", icon = icon, style = { icon = { font = { name = settings.icon_font }, size = settings.icon_size } } },
-      { type = "column", gap = tonumber(settings.row_gap) or 0, align = "start", children = lines },
+      { type = "icon", id = "provider-icon", icon = { kind = "glyph", value = icon_for(provider) }, style = { icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }, margin = { right = 5 } } },
+      { type = "column", id = "usage-lines", gap = 0, state = single_line and "one_line" or "two_line", align = "start", states = {
+        one_line = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
+        two_line = { font = { name = "JetBrainsMonoNF-Bold", size = 10 } },
+      }, children = lines },
     },
   }
 end
@@ -208,12 +219,6 @@ return {
     selected = (read_file(selection_file) or ""):gsub("%s+$", "")
     settings.codexbar_path = find_program(settings.codexbar_path, { "codexbar" }, { "/opt/homebrew/bin/codexbar", "/usr/local/bin/codexbar" })
     settings.jq_path = find_program(settings.jq_path, { "jq" }, { "/opt/homebrew/bin/jq", "/run/current-system/sw/bin/jq" })
-    settings.icon_font = settings.icon_font or "CodexBar Provider Icons"
-    settings.icon_size = tonumber(settings.icon_size) or 15
-    settings.font_name = settings.font_name or "JetBrainsMonoNF-Bold"
-    settings.font_size = tonumber(settings.font_size) or 13
-    settings.two_line_font_size = tonumber(settings.two_line_font_size) or 10
-    item.style.foreground = settings.foreground or "#a9b1d6"
     item.states.warning.foreground = settings.warning or "#e0af68"
     item.states.critical.foreground = settings.critical or "#f7768e"
     item.states.error.foreground = settings.critical or "#f7768e"

@@ -5,13 +5,9 @@ entrypoint = "init.lua"
 
 [defaults]
 refresh_interval = 5
-foreground = "#a6e3a1"
-label_color = "#cdd6f4"
 max_chars = 43
 scroll_speed = 1
 scroll_step = 1
 animation_interval_ms = 100
-font_size = 13
 error_color = "#f7768e"
 pending_color = "#9399b2"
-artwork_size = 64

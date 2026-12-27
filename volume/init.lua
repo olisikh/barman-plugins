@@ -12,8 +12,6 @@ end
 
 local settings = {
   refresh_interval = 2,
-  foreground = "#9ece6a",
-  padding = 6,
   low_threshold = 33,
   icon_high = "🔊",
   icon_low = "🔉",
@@ -25,8 +23,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon_high, ""),
   visible = false,
-  padding = settings.padding,
-  foreground = settings.foreground,
+  style = { foreground = "#9ece6a", padding = 6 },
 }
 
 local next_refresh = 0
@@ -59,11 +56,6 @@ local function volume_state()
   volume = tonumber(volume)
   if not volume then return nil end
   return volume, muted == "true"
-end
-
-local function apply_style()
-  item.foreground = settings.foreground
-  item.padding = tonumber(settings.padding) or 6
 end
 
 local function refresh(force)
@@ -109,7 +101,6 @@ return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
-    apply_style()
     next_refresh = 0
     refresh(true)
   end,

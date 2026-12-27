@@ -12,8 +12,6 @@ end
 
 local default_settings = {
   refresh_interval = 60,
-  foreground = "#7dcfff",
-  padding = 6,
   full_threshold = 90,
   high_threshold = 65,
   medium_threshold = 40,
@@ -33,8 +31,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon_full, ""),
   visible = false,
-  padding = settings.padding,
-  foreground = settings.foreground,
+  style = { foreground = "#7dcfff", padding = 6 },
 }
 
 local next_refresh = 0
@@ -99,11 +96,6 @@ local function select_icon(percent, charging)
   return settings.icon_empty
 end
 
-local function apply_style()
-  item.foreground = settings.foreground
-  item.padding = tonumber(settings.padding) or 6
-end
-
 local function refresh(force)
   local now = os.time()
   if not force and now < next_refresh then return nil end
@@ -139,7 +131,6 @@ return {
   init = function(config, plugin_context)
     configure(config)
     context = plugin_context
-    apply_style()
     current_text = ""
     current_icon_key = nil
     next_refresh = 0

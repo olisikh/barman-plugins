@@ -13,7 +13,6 @@ Click the cup to toggle the assertion. The icon updates immediately, then reconc
 | Key | Default | Description |
 | --- | --- | --- |
 | `refresh_interval` | `2` | Seconds between assertion checks |
-| `foreground` | `#fab387` | Icon color |
-| `error_color` | `#f7768e` | Error state icon color |
+| `error_color` | `#f7768e` | Error-state icon color |
 
 Pinned checkouts can be reused offline.

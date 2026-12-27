@@ -1,14 +1,5 @@
 local settings = {
   refresh_interval = 2,
-  color = "#7aa2f7",
-  font_name = "JetBrainsMonoNF-Bold",
-  font_size = 10,
-  icon_size = 13,
-  padding = 5,
-  width = 104,
-  offline_width = 34,
-  gap = 5,
-  row_gap = 0,
 }
 
 local context = nil
@@ -16,23 +7,19 @@ local state_file = nil
 local item
 local next_refresh = 0
 local last_key = nil
-local last_width = nil
+local last_state = nil
 
 local PATH_PREFIX = 'PATH="/opt/homebrew/bin:/usr/local/bin:/usr/sbin:/sbin:/run/current-system/sw/bin:/etc/profiles/per-user/$(id -un)/bin:$PATH" '
-
-local function font()
-  return { name = settings.font_name or "JetBrainsMonoNF-Bold", size = tonumber(settings.font_size) or 10 }
-end
-
-local function shell_quote(value)
-  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
-end
 
 local function run(command)
   if not context or not context.run then return nil, false end
   local output, ok = context.run(PATH_PREFIX .. command)
   if not output or output == "" then return nil, ok end
   return output, ok
+end
+
+local function shell_quote(value)
+  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
 end
 
 local function trim(value)
@@ -48,36 +35,40 @@ end
 local function icon_leaf(online)
   return {
     type = "icon",
+    id = "wifi-icon",
     icon = { kind = "sf_symbol", value = online and "wifi" or "wifi.slash" },
-    style = {
-      foreground = settings.color,
-      icon = { color = settings.color, size = tonumber(settings.icon_size) or 13 },
-    },
+    state = online and "online" or "offline",
+    states = { online = { margin = { right = 5 } } },
+    style = { foreground = "#7aa2f7", icon = { color = "#7aa2f7", size = 13 } },
   }
 end
 
-local function text_leaf(text)
+local function text_leaf(id, text, online)
   return {
     type = "text",
+    id = id,
+    state = online and "online" or "offline",
     text = text,
-    style = { foreground = settings.color, font = font() },
+    style = { foreground = "#7aa2f7", font = { name = "JetBrainsMonoNF-Bold", size = 10 } },
   }
 end
 
 local function online_content(up, down)
   return {
     type = "row",
-    gap = tonumber(settings.gap) or 5,
+    id = "layout",
+    gap = 0,
     align = "center",
     children = {
       icon_leaf(true),
       {
         type = "column",
-        gap = tonumber(settings.row_gap) or 0,
+        id = "rates",
+        gap = 0,
         align = "start",
         children = {
-          text_leaf("↑ " .. up),
-          text_leaf("↓ " .. down),
+          text_leaf("upload", "↑ " .. up, true),
+          text_leaf("download", "↓ " .. down, true),
         },
       },
     },
@@ -85,7 +76,25 @@ local function online_content(up, down)
 end
 
 local function offline_content()
-  return icon_leaf(false)
+  return {
+    type = "row",
+    id = "layout",
+    gap = 0,
+    align = "center",
+    children = {
+      icon_leaf(false),
+      {
+        type = "column",
+        id = "rates",
+        gap = 0,
+        align = "start",
+        children = {
+          text_leaf("upload", "", false),
+          text_leaf("download", "", false),
+        },
+      },
+    },
+  }
 end
 
 local function write_state(now, ibytes, obytes, iface)
@@ -119,17 +128,17 @@ local function format_rate(rate)
   return string.format("%.1fMB/s", rate / 1048576)
 end
 
-local function apply(key, content, width)
-  if key == last_key and width == last_width then return nil end
+local function apply(key, content, state)
+  if key == last_key and state == last_state then return nil end
   last_key = key
-  last_width = width
+  last_state = state
   item.content = content
-  item.style.width = width
-  return { { id = item.id, content = content, style = { width = width } } }
+  item.state = state
+  return { { id = item.id, content = content, state = state } }
 end
 
 local function offline()
-  return apply("offline", offline_content(), tonumber(settings.offline_width) or 34)
+  return apply("offline", offline_content(), "offline")
 end
 
 local function refresh(force)
@@ -157,7 +166,7 @@ local function refresh(force)
   local last_time, last_ibytes, last_obytes, last_iface = read_state()
   if not last_time or last_iface ~= iface then
     write_state(now, ibytes, obytes, iface)
-    return apply("online:???", online_content("???", "???"), tonumber(settings.width) or 104)
+    return apply("online:???", online_content("???", "???"), "online")
   end
 
   local elapsed = now - last_time
@@ -166,13 +175,13 @@ local function refresh(force)
   local delta_out = obytes - last_obytes
   if delta_in < 0 or delta_out < 0 then
     write_state(now, ibytes, obytes, iface)
-    return apply("online:???", online_content("???", "???"), tonumber(settings.width) or 104)
+    return apply("online:???", online_content("???", "???"), "online")
   end
 
   local up = format_rate(delta_out / elapsed)
   local down = format_rate(delta_in / elapsed)
   write_state(now, ibytes, obytes, iface)
-  return apply("online:" .. up .. ":" .. down, online_content(up, down), tonumber(settings.width) or 104)
+  return apply("online:" .. up .. ":" .. down, online_content(up, down), "online")
 end
 
 item = {
@@ -180,9 +189,9 @@ item = {
   position = "right",
   content = offline_content(),
   visible = true,
-  padding = settings.padding,
-  foreground = settings.color,
-  style = { width = settings.offline_width },
+  state = "offline",
+  style = { width = 104, padding = 5 },
+  states = { online = { width = 104 }, offline = { width = 34 } },
 }
 
 return {
@@ -190,11 +199,9 @@ return {
     settings = config
     context = plugin_context
     state_file = context and context.cache_dir and (context.cache_dir .. "/wifi_last") or nil
-    item.padding = tonumber(settings.padding) or 5
-    item.foreground = settings.color
     next_refresh = 0
     last_key = nil
-    last_width = nil
+    last_state = nil
     refresh(true)
   end,
   items = { item },

@@ -38,6 +38,20 @@ The collection now uses hyphens for multiword plugin IDs. If your config uses ei
 
 Apply the config changes and run `barman plugin update` together. An ordinary reload or restart still uses the old checkout until the update succeeds, so the renamed plugins may be unavailable in the meantime. If the bar is stopped, restart it after the update with `barman server restart`.
 
+## Migrating appearance settings
+
+Appearance keys previously placed under `[plugins.<id>]` no longer affect these plugins. Move custom values to Barman item or node styles before updating; unknown plugin keys may still be accepted without affecting appearance. Semantic state colors and behavioral settings remain plugin settings. The plugin READMEs show style examples.
+
+| Plugin settings removed | Style destination |
+| --- | --- |
+| `calendar`, `keyboard`, `volume`, `battery`: `foreground`, `padding` | The corresponding item's `style.foreground` and `style.padding` |
+| `caffeine`, `front-app`, `temperature`: `foreground` | The corresponding item's `style.foreground` |
+| `spaceman-workspaces`: `workspace_font`, `font_size`, `app_icon_font`, `app_icon_size` | `spaceman` workspace item style and its `workspace-number` / `workspace-apps` node styles |
+| `spotify`: `foreground`, `label_color`, `font_size`, `artwork_size` | Spotify item and popup node styles; set both `width` and `height` on the `art` node |
+| `cpu_memory`: `cpu_color`, `memory_color`, `font_name`, `font_size`, `padding`, `width`, `row_gap` | `resources.utilization` item and `cpu`, `memory` node styles; use the memory node's top margin for row spacing |
+| `wifi`: `color`, `font_name`, `font_size`, `icon_size`, `padding`, `width`, `offline_width`, `gap`, `row_gap` | `wifi.status` item and node styles; use the online icon's right margin and the download node's top margin for spacing |
+| `codexbar`: `foreground`, `font_name`, `font_size`, `two_line_font_size`, `icon_font`, `icon_size`, `row_gap` | `codexbar.status` item and node styles; use the second line's top margin for row spacing and the `usage-lines` states for font sizes |
+
 ## Included plugins
 
 | Plugin | ID |

@@ -13,15 +13,11 @@ barman plugin install github:olisikh/barman-plugins/spotify
 | Key | Default | Description |
 | --- | --- | --- |
 | `refresh_interval` | `5` | Seconds between track checks |
-| `foreground` | `#a6e3a1` | Control icon color |
-| `label_color` | `#cdd6f4` | Track label color |
 | `max_chars` | `43` | Label viewport in Unicode characters; longer labels scroll, pausing for two seconds at each end. Set to `0` to disable the limit. |
 | `scroll_speed` | `1` | Scroll steps per second, from greater than zero up to 10. |
 | `scroll_step` | `1` | Unicode characters to advance per scroll step; positive whole number. |
-| `font_size` | `13` | Track label font size |
-| `error_color` | `#f7768e` | Failed-action control color |
-| `pending_color` | `#9399b2` | In-flight action color |
-| `artwork_size` | `64` | Popup artwork box size in points, clamped to 8–512 |
+| `error_color` | `#f7768e` | Semantic failed-action state color |
+| `pending_color` | `#9399b2` | Semantic in-flight action state color |
 
 For example, add this to Barman's `config.toml` to take three one-character steps per second:
 
@@ -30,6 +26,38 @@ For example, add this to Barman's `config.toml` to take three one-character step
 scroll_speed = 3
 scroll_step = 1
 ```
+
+Appearance is provided by Barman styles, not plugin configuration. Stable item IDs are `spotify.icon`, `spotify.prev`, `spotify.play`, `spotify.next`, and `spotify.label`. The popup node IDs are `popup_root`, `art`, `meta`, `title`, `artist`, `controls`, `prev`, `play`, and `next`. For example:
+
+```toml
+[items."spotify.label".style]
+foreground = "#cdd6f4"
+font = { name = "JetBrainsMonoNF-Bold", size = 13 }
+
+[items."spotify.play".style]
+foreground = "#a6e3a1"
+icon = { color = "#a6e3a1", font = { name = "JetBrainsMonoNF-Bold", size = 16 } }
+
+[items."spotify.label".popup.style]
+background = "#1e1e2e"
+padding = 12
+border = { radius = 10 }
+
+[items."spotify.label".popup.nodes.title.style]
+foreground = "#ffffff"
+font = { name = "JetBrainsMonoNF-Bold", size = 13 }
+
+[items."spotify.label".popup.nodes.artist.style]
+foreground = "#a6adc8"
+font = { name = "JetBrainsMonoNF-Bold", size = 12 }
+
+[items."spotify.label".popup.nodes.art.style]
+width = 64
+height = 64
+border = { radius = 8 }
+```
+
+The `error` and `pending` state styles remain supplied by the plugin as semantic markers and use `error_color` and `pending_color`; host styles can customize those state styles. Popup controls also expose stable named nodes for styling. Artwork has an intrinsic 64×64 default required by Barman's image content contract; set the `art` node's style width and height to change its displayed size.
 
 Sub-second animation requires a Barman version that supports animation events and `context.monotonic()`. On older versions, scrolling falls back to at most one step per second. Animation updates may be delayed when Spotify automation is busy; delayed updates do not skip steps.
 
@@ -50,5 +78,4 @@ foreground = "#1e1e2e"
 [items."spotify.label".popup.nodes.play.states.hover.style]
 background = "#f5e0dc"
 ```
-
 Requires Spotify, `curl` for artwork downloads, and macOS AppleScript automation access. On first use, allow the macOS Automation prompt for Spotify once; the plugin leaves the request open long enough to answer it, and macOS remembers the permission. Pinned checkouts can be reused offline; cached artwork persists in the plugin cache directory. Artwork download failures use the bundled placeholder and do not block controls or metadata.

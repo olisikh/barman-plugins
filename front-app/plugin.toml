@@ -5,4 +5,3 @@ entrypoint = "init.lua"
 
 [defaults]
 refresh_interval = 1
-foreground = "#cdd6f4"

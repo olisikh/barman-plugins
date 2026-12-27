@@ -1,29 +1,13 @@
 local settings = {
   refresh_interval = 3,
-  cpu_color = "#e0af68",
-  memory_color = "#ff9e64",
-  font_name = "JetBrainsMonoNF-Bold",
-  font_size = 10,
-  padding = 5,
-  width = 68,
-  row_gap = 0,
 }
 
 local item
 local next_refresh = 0
 local last_key = nil
-local last_width = nil
 local context = nil
 
 local PATH_PREFIX = 'PATH="/opt/homebrew/bin:/usr/local/bin:/usr/sbin:/sbin:/run/current-system/sw/bin:/etc/profiles/per-user/$(id -un)/bin:$PATH" '
-
-local function shell_quote(value)
-  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
-end
-
-local function font()
-  return { name = settings.font_name or "JetBrainsMonoNF-Bold", size = tonumber(settings.font_size) or 10 }
-end
 
 local function run(command)
   if not context or not context.run then return nil, false end
@@ -41,11 +25,12 @@ end
 local function content(cpu, memory)
   return {
     type = "column",
-    gap = tonumber(settings.row_gap) or 0,
+    id = "rows",
+    gap = 0,
     align = "start",
     children = {
-      { type = "text", text = " " .. cpu, style = { foreground = settings.cpu_color, font = font() } },
-      { type = "text", text = "󰘚 " .. memory, style = { foreground = settings.memory_color, font = font() } },
+      { type = "text", id = "cpu", text = " " .. cpu, style = { foreground = "#e0af68", font = { name = "JetBrainsMonoNF-Bold", size = 10 } } },
+      { type = "text", id = "memory", text = "󰘚 " .. memory, style = { foreground = "#ff9e64", font = { name = "JetBrainsMonoNF-Bold", size = 10 } } },
     },
   }
 end
@@ -69,13 +54,11 @@ local function sample()
     string.format("%.1f%%", (active + wired + compressed) * page_size * 100 / physical)
 end
 
-local function apply(key, body, width)
-  if key == last_key and width == last_width then return nil end
+local function apply(key, body)
+  if key == last_key then return nil end
   last_key = key
-  last_width = width
   item.content = body
-  item.style.width = width
-  return { { id = item.id, content = body, style = { width = width } } }
+  return { { id = item.id, content = body } }
 end
 
 local function refresh(force)
@@ -85,7 +68,7 @@ local function refresh(force)
   local cpu, memory = sample()
   cpu = cpu or "--"
   memory = memory or "--"
-  return apply(cpu .. "|" .. memory, content(cpu, memory), tonumber(settings.width) or 68)
+  return apply(cpu .. "|" .. memory, content(cpu, memory))
 end
 
 item = {
@@ -93,18 +76,19 @@ item = {
   position = "right",
   content = content("--", "--"),
   visible = true,
-  padding = settings.padding,
-  style = { width = settings.width },
+  style = {
+    width = 68,
+    padding = 5,
+    font = { name = "JetBrainsMonoNF-Bold", size = 10 },
+  },
 }
 
 return {
   init = function(config, plugin_context)
     settings = config
     context = plugin_context
-    item.padding = tonumber(settings.padding) or 5
     next_refresh = 0
     last_key = nil
-    last_width = nil
     refresh(true)
   end,
   items = { item },
