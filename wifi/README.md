@@ -15,26 +15,26 @@ barman plugin install github:olisikh/barman-plugins/wifi
 Appearance is provided by plugin style defaults: online width `104`, offline width `34`, padding `5`, rate font JetBrainsMonoNF-Bold at size `10`, icon size `13`, and color `#7aa2f7`. Rates and the icon have stable named nodes (`upload`, `download`, and `wifi-icon`); the outer content row and rates column are `layout` and `rates`.
 
 ```toml
-[items."wifi.status".style]
+[style."item[plugin=wifi]"]
 width = 110
 padding = 8
 
-[items."wifi.status".nodes."wifi-icon".style]
+[style."item[plugin=wifi] #wifi-icon"]
 icon = { size = 15, color = "#89b4fa" }
 
-[items."wifi.status".nodes."wifi-icon".states.online.style]
+[style."item[plugin=wifi] #wifi-icon[state=online]"]
 margin = { right = 5 }
 
-[items."wifi.status".nodes.download.states.online.style]
+[style."item[plugin=wifi] #download[state=online]"]
 margin = { top = 2 }
 
-[items."wifi.status".nodes.upload.style]
+[style."item[plugin=wifi] #upload"]
 font = { name = "Menlo", size = 11 }
 foreground = "#a6e3a1"
 
 # Base item style has higher precedence than plugin state defaults.
-# Restore a distinct offline width with a user state override:
-[items."wifi.status".states.offline.style]
+# Restore a distinct offline width with a user state rule:
+[style."item[plugin=wifi][state=offline]"]
 width = 38
 ```
 

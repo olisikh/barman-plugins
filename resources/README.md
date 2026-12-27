@@ -15,15 +15,15 @@ barman plugin install github:olisikh/barman-plugins/resources
 Appearance is provided by plugin style defaults rather than plugin configuration: width `68`, padding `5`, JetBrainsMonoNF-Bold at size `10`, CPU `#e0af68`, and memory `#ff9e64`. Override the item and named nodes in Barman config, for example:
 
 ```toml
-[items."cpu_memory.stats".style]
+[style."item[plugin=resources]"]
 width = 76
 padding = 8
 
-[items."cpu_memory.stats".nodes.cpu.style]
+[style."item[plugin=resources] #cpu"]
 foreground = "#89b4fa"
 font = { name = "Menlo", size = 11 }
 
-[items."cpu_memory.stats".nodes.memory.style]
+[style."item[plugin=resources] #memory"]
 foreground = "#a6e3a1"
 margin = { top = 2 }
 ```
