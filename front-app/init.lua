@@ -83,7 +83,8 @@ local function front_app_name()
   if asn == "" then return nil end
   local output, ok = run("lsappinfo info -only name " .. shell_quote(asn) .. " 2>/dev/null")
   if not ok or not output then return nil end
-  local name = trim(output):match('^"LSDisplayName"%s*=%s*"(.*)"$')
+  local name = output:match('^%s*"([^"]+)"%s+ASN:')
+    or trim(output):match('^"LSDisplayName"%s*=%s*"(.*)"$')
   if not name or name == "" then return nil end
   return name
 end
