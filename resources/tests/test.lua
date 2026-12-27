@@ -11,6 +11,7 @@ local function run(command)
 end
 local plugin = dofile("init.lua")
 plugin.init(config, {cache_dir=cache, run=run})
+assert(plugin.items[1].id == "utilization")
 assert(plugin.items[1].content.children[1].text:find("10.0%%"))
 assert(plugin.items[1].content.children[2].text:find("20.0%%"))
 assert(#plugin.on_event({type="tick"}) == 0)
@@ -18,6 +19,7 @@ now = 104
 assert(#plugin.on_event({type="tick"}) == 0)
 now, fail = 108, true
 local failed = plugin.on_event({type="tick"})[1]
+assert(failed.id == "utilization")
 assert(failed.content.children[1].text:find("--", 1, true))
 assert(failed.content.children[2].text:find("--", 1, true))
-print("cpu_memory fixture passed")
+print("resources fixture passed")
