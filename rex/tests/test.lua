@@ -6,20 +6,31 @@ plugin.init({ refresh_interval = 3, rex_path = "/tmp/rex's CLI" }, {
   package_dir = "/tmp/rex's plugin",
   monotonic = function() return now end,
   run = function(command)
+    if command:find("compact-glyph.js", 1, true) then
+      assert(command == "/usr/bin/osascript -l JavaScript '/tmp/rex'\\''s plugin/compact-glyph.js'")
+      return "\u{ec4b}\n", true
+    end
     commands[#commands + 1] = command
     return output, ok
   end,
 })
 
 local tick = { type = "tick" }
-local function expect(update, state)
+local function expect(update, state, fallback)
   assert(update and #update == 1, "expected one update for " .. state)
   assert(update[1].id == "status" and update[1].state == state)
+  local content = update[1].content
+  assert(content.type == "row" and content.align == "start")
+  local icon, badge = content.children[1], content.children[2]
+  assert(icon.type == "icon" and icon.icon == (fallback and ":rex:" or "\u{ec4b}"))
+  assert(fallback and not icon.style or icon.style.width == 13)
+  assert(badge.style.width == 5 and badge.style.height == 5)
+  assert(badge.style.background == (state == "attention" and "#ff453a" or nil))
 end
 
 local item = plugin.items[1]
-assert(#plugin.items == 1 and item.id == "status" and item.content.type == "icon")
-assert(item.content.icon == ":rex:" and item.style.icon.font == "sketchybar-app-font")
+assert(#plugin.items == 1 and item.id == "status")
+assert(item.style.icon.font == "sketchybar-app-font" and not item.content.children[2].style.background)
 assert(plugin.on_event({ type = "animation" }) == nil and #commands == 0)
 
 expect(plugin.on_event(tick), "clear") -- Do not surface old completed work.
@@ -28,40 +39,41 @@ assert(commands[1] == "'/tmp/rex'\\''s CLI' --autostart=false --timeout 2s --col
 now, output = 2, "rex-attention-v1\ndone 01:- 02\n"
 assert(plugin.on_event(tick) == nil and #commands == 1)
 now = 3
-expect(plugin.on_event(tick), "done")
+expect(plugin.on_event(tick), "attention")
 now = 6
 assert(plugin.on_event(tick) == nil and #commands == 3)
 
 now, output = 9, "rex-attention-v1\ndone 01:- 02\nerror 02:- 01\nblocked 03:- 01\n"
-expect(plugin.on_event(tick), "blocked")
-now, output = 12, "rex-attention-v1\ndone 01:- 02\nerror 02:- 01\n"
-expect(plugin.on_event(tick), "error")
+assert(plugin.on_event(tick) == nil) -- More reports leave the same badge visible.
+now, output = 12, "rex-attention-v1\nblocked 03:- 01\n"
+assert(plugin.on_event(tick) == nil) -- One remaining report still keeps the badge.
 plugin.handlers.status.click()
 assert(commands[#commands] == "/usr/bin/open -b com.superlogical.rex")
 assert(plugin.handlers.status.menu_action({ action = "different" }) == nil)
 expect(plugin.handlers.status.menu_action({ action = "acknowledge" }), "clear")
 now = 15
 assert(plugin.on_event(tick) == nil) -- Same reports stay acknowledged.
-now, output = 18, "rex-attention-v1\ndone 01:- 02\nerror 02:- 02\n"
-expect(plugin.on_event(tick), "error") -- Rereported status can alert again.
+now, output = 18, "rex-attention-v1\nblocked 03:- 02\n"
+expect(plugin.on_event(tick), "attention") -- Rereported status can alert again.
 now, ok = 21, false
 expect(plugin.on_event(tick), "unavailable")
 now, ok, output = 24, true, "unexpected output"
 assert(plugin.on_event(tick) == nil)
-now, output = 27, "rex-attention-v1\nerror 02:- 02\n"
-expect(plugin.on_event(tick), "error") -- Failed poll did not lose pending state.
+now, output = 27, "rex-attention-v1\nblocked 03:- 02\n"
+expect(plugin.on_event(tick), "attention") -- Failed poll did not lose pending state.
 now, output = 30, "rex-attention-v1\n"
 expect(plugin.on_event(tick), "clear")
 now, output = 33, "rex-attention-v1\nerror 02:- 02\n"
-expect(plugin.on_event(tick), "error") -- A record returning after removal is new.
+expect(plugin.on_event(tick), "attention") -- A new error is also badged.
 
 local fresh = dofile("rex/init.lua")
 fresh.init({}, {
   package_dir = "/package",
   run = function(command)
+    if command:find("compact-glyph.js", 1, true) then return nil, false end
     assert(command:find("command -v rex", 1, true))
     return "rex-attention-v1\nblocked 03:- 01\n", true
   end,
 })
-expect(fresh.on_event(tick), "blocked")
+expect(fresh.on_event(tick), "attention", true)
 print("Rex attention tests passed")
