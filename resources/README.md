@@ -12,7 +12,7 @@ barman plugin install github:olisikh/barman-plugins/resources
 | --- | --- | --- |
 | `refresh_interval` | `3` | Seconds between samples |
 
-Appearance is provided by plugin style defaults rather than plugin configuration: width `68`, padding `5`, JetBrainsMonoNF-Bold at size `10`, CPU `#e0af68`, and memory `#ff9e64`. Override the item and named nodes in Barman config, for example:
+Appearance is provided by plugin item/node styles rather than plugin settings: width `68`, JetBrainsMonoNF-Bold at size `10`, and white foregrounds. The `` and `󰘚` glyphs require JetBrainsMono Nerd Font (the `JetBrainsMonoNF-Bold` font name). Item padding is inherited from common item rules. Override the item and named nodes in Barman config, for example:
 
 ```toml
 [style."item[plugin=resources]"]

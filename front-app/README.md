@@ -12,6 +12,6 @@ barman plugin install github:olisikh/barman-plugins/front-app
 | --- | --- | --- |
 | `refresh_interval` | `1` | Seconds between frontmost app checks |
 
-The item defaults to the `#cdd6f4` foreground. Override its appearance with Barman item styles.
+The item defaults to a white foreground and 13pt text. It declares the `sketchybar-app-font` glyph font at 13pt for application icons; install that font for the icons to render correctly. Override appearance with Barman item styles.
 
 Pinned checkouts can be reused offline.

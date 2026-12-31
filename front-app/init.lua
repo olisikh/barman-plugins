@@ -46,7 +46,11 @@ local item = {
   position = "left",
   content = row_content(":default:", ""),
   visible = false,
-  style = { foreground = "#cdd6f4" },
+  style = {
+    foreground = "#ffffff",
+    font = { size = 13 },
+    icon = { font = { name = "sketchybar-app-font", size = 13 } },
+  },
 }
 
 local next_refresh = 0

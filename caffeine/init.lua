@@ -16,7 +16,7 @@ local item = {
   content = { type = "icon", icon = icon_off },
   visible = true,
   state = "normal",
-  style = { foreground = "#fab387" },
+  style = { foreground = "#ffffff", font = { size = 13 }, icon = { size = 18 } },
   states = {
     error = { foreground = settings.error_color },
   },

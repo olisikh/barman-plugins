@@ -24,6 +24,6 @@ barman plugin install github:olisikh/barman-plugins/battery
 
 Thresholds are clamped to 0–100 and evaluated in descending order (`full`, `high`, `medium`, `low`). Default icons use SF Symbols so the capacity levels and charging battery share one visual style. Each icon setting also accepts a glyph string or the structured `{ kind = ..., value = ... }` form supported by Barman.
 
-The item defaults to the `#7dcfff` foreground and 6px padding. Override its appearance with Barman item styles.
+The item defaults to a white foreground and 13pt text. It does not add item padding; use Barman item styles to control spacing and override appearance.
 
 Pinned checkouts can be reused offline.

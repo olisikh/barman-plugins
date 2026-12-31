@@ -108,7 +108,7 @@ local item = {
   position = "right",
   visible = true,
   state = "normal",
-  style = { foreground = "#a9b1d6" },
+  style = { foreground = "#ffffff", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
   states = {
     warning = { foreground = "#e0af68" },
     critical = { foreground = "#f7768e" },
@@ -117,7 +117,7 @@ local item = {
   content = {
     type = "row",
     children = {
-      { type = "icon", id = "provider-icon", icon = { kind = "glyph", value = icon_for("codex") }, style = { icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }, margin = { right = 5 } } },
+      { type = "icon", id = "provider-icon", icon = { kind = "glyph", value = icon_for("codex") }, style = { icon = { font = { name = "CodexBar Provider Icons" }, size = 18 }, margin = { right = 5 } } },
       { type = "column", id = "usage-lines", gap = 0, state = "two_line", align = "start", states = {
         one_line = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
         two_line = { font = { name = "JetBrainsMonoNF-Bold", size = 10 } },
@@ -141,7 +141,7 @@ local function content_for(provider, line1, line2)
     type = "row",
     align = "center",
     children = {
-      { type = "icon", id = "provider-icon", icon = { kind = "glyph", value = icon_for(provider) }, style = { icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }, margin = { right = 5 } } },
+      { type = "icon", id = "provider-icon", icon = { kind = "glyph", value = icon_for(provider) }, style = { icon = { font = { name = "CodexBar Provider Icons" }, size = 18 }, margin = { right = 5 } } },
       { type = "column", id = "usage-lines", gap = 0, state = single_line and "one_line" or "two_line", align = "start", states = {
         one_line = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
         two_line = { font = { name = "JetBrainsMonoNF-Bold", size = 10 } },

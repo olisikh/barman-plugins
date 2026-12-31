@@ -111,18 +111,20 @@ assert(item("space-5").display == "Main Display")
 assert(item("space-6").display == "Secondary Display", "secondary workspace must bind to secondary display")
 assert(item("space-10").display == "Secondary Display")
 assert(item("space-1").visible and item("space-1").state == "active")
-assert(item("space-1").style.foreground == "#585b70", "workspace base color remains a static item style")
+assert(item("space-1").style.foreground == "#ffffff", "ordinary workspace styling defaults to white")
 assert(item("space-1").style.font.name == "sketchybar-app-font" and item("space-1").style.font.size == 13,
   "workspace app icons retain the static font default, not plugin config")
 assert(item("space-1").style.icon.font.name == "JetBrainsMonoNF-Bold" and item("space-1").style.icon.font.size == 13,
   "workspace numbers retain the static font default, not plugin config")
-assert(item("space-1").style.padding.left == 0 and item("space-1").style.padding.right == 0
-  and item("space-1").style.padding.top == 2 and item("space-1").style.padding.bottom == 2)
+assert(item("space-1").style.padding == nil, "workspace items rely on common item padding")
 assert(item("space-1").states.inactive.foreground == "#585b70" and item("space-1").states.inactive.icon.color == "#585b70")
-assert(item("space-1").states.active.font.size == 13 and item("space-1").states.active.padding.top == 2)
+assert(item("space-1").states.active.font.size == 13 and item("space-1").states.active.padding == nil)
 assert(item("space-1").states.active.icon.color == "#f38ba8" and item("space-1").states.active.foreground == "#cdd6f4")
 assert(item("space-1").content.children[1].id == "workspace-number")
 assert(item("space-1").content.children[2].id == "workspace-apps")
+assert(item("space-1").content.children[2].style.font.name == "sketchybar-app-font"
+  and item("space-1").content.children[2].style.font.size == 13,
+  "workspace app icons declare their required descendant font explicitly")
 assert(item("space-1").states.error.foreground == "#f7768e", "semantic error color survives base-style overrides")
 assert(item("space-6").visible and item("space-6").state == "active")
 assert(item("space-2").visible == false, "empty inactive main workspace is hidden")

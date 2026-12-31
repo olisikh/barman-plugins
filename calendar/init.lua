@@ -1,10 +1,12 @@
 local function row_content(icon, text)
+  local glyph = type(icon) == "table" and icon.kind == "glyph" and icon.value or icon
+  local app_font = type(glyph) == "string" and glyph:match("^:[%w_]+:$")
   return {
     type = "row",
     gap = 2,
     align = "center",
     children = {
-      { type = "icon", icon = icon },
+      { type = "icon", icon = icon, style = app_font and { icon = { font = "sketchybar-app-font" } } or nil },
       { type = "text", text = text },
     },
   }
@@ -20,7 +22,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon, ""),
   visible = true,
-  style = { foreground = "#bb9af7", padding = 6 },
+  style = { foreground = "#ffffff", font = { size = 13 }, icon = { size = 13 } },
 }
 
 local current_icon = settings.icon

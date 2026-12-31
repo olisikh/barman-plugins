@@ -39,7 +39,7 @@ local function icon_leaf(online)
     icon = { kind = "sf_symbol", value = online and "wifi" or "wifi.slash" },
     state = online and "online" or "offline",
     states = { online = { margin = { right = 5 } } },
-    style = { foreground = "#7aa2f7", icon = { color = "#7aa2f7", size = 13 } },
+    style = { foreground = "#ffffff", icon = { color = "#ffffff", size = 18 } },
   }
 end
 
@@ -49,7 +49,7 @@ local function text_leaf(id, text, online)
     id = id,
     state = online and "online" or "offline",
     text = text,
-    style = { foreground = "#7aa2f7", font = { name = "JetBrainsMonoNF-Bold", size = 10 } },
+    style = { foreground = "#ffffff", font = { name = "JetBrainsMonoNF-Bold", size = 10 } },
   }
 end
 
@@ -190,7 +190,7 @@ item = {
   content = offline_content(),
   visible = true,
   state = "offline",
-  style = { width = 104, padding = 5 },
+  style = { width = 104, foreground = "#ffffff" },
   states = { online = { width = 104 }, offline = { width = 34 } },
 }
 

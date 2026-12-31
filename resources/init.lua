@@ -29,8 +29,8 @@ local function content(cpu, memory)
     gap = 0,
     align = "start",
     children = {
-      { type = "text", id = "cpu", text = " " .. cpu, style = { foreground = "#e0af68", font = { name = "JetBrainsMonoNF-Bold", size = 10 } } },
-      { type = "text", id = "memory", text = "󰘚 " .. memory, style = { foreground = "#ff9e64", font = { name = "JetBrainsMonoNF-Bold", size = 10 } } },
+      { type = "text", id = "cpu", text = " " .. cpu, style = { foreground = "#ffffff", font = { name = "JetBrainsMonoNF-Bold", size = 10 } } },
+      { type = "text", id = "memory", text = "󰘚 " .. memory, style = { foreground = "#ffffff", font = { name = "JetBrainsMonoNF-Bold", size = 10 } } },
     },
   }
 end
@@ -78,7 +78,6 @@ item = {
   visible = true,
   style = {
     width = 68,
-    padding = 5,
     font = { name = "JetBrainsMonoNF-Bold", size = 10 },
   },
 }

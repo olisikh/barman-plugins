@@ -31,7 +31,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon_full, ""),
   visible = false,
-  style = { foreground = "#7dcfff", padding = 6 },
+  style = { foreground = "#ffffff", font = { size = 13 }, icon = { size = 18 } },
 }
 
 local next_refresh = 0
