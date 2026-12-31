@@ -1,6 +1,6 @@
 -- Deadlines use a monotonic clock while the host is running and wall time only
 -- for recovery after a reload. No background timer or shell process owns state.
-local durations = { [5] = 300, [15] = 300, [25] = 300, [50] = 600 }
+local durations = { [25] = 300, [50] = 600, [100] = 1200 }
 local colors = { idle = "#f38ba8", focus = "#f38ba8", break_time = "#a6e3a1" }
 local sound_dir = "/System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/Sounds/"
 local context, clock, state_path
@@ -15,10 +15,9 @@ local item = {
   classes = { "pomodoro" },
   style = { padding = { left = 6, right = 6, top = 2, bottom = 2 } },
   menu = {
-    { id = "start_5", title = "5 minutes" },
-    { id = "start_15", title = "15 minutes" },
     { id = "start_25", title = "25 minutes" },
     { id = "start_50", title = "50 minutes" },
+    { id = "start_100", title = "100 minutes" },
     { id = "cancel_timer", title = "Cancel timer" },
   },
 }
@@ -68,7 +67,7 @@ local function restore()
   local saved_deadline, saved_break = tonumber(file:read("*l")), tonumber(file:read("*l"))
   file:close()
   if version ~= "pomodoro-v1" or (saved_phase ~= "focus" and saved_phase ~= "break")
-      or not saved_deadline or not saved_break or (saved_break ~= 300 and saved_break ~= 600) then
+      or not saved_deadline or not saved_break or (saved_break ~= 300 and saved_break ~= 600 and saved_break ~= 1200) then
     return
   end
   phase, break_seconds = saved_phase, saved_break
@@ -108,8 +107,8 @@ local function build_popup(seconds)
         {
           type = "row", id = "durations", gap = 6, align = "center",
           children = {
-            button("start-5", "start_5", "5m"), button("start-15", "start_15", "15m"),
             button("start-25", "start_25", "25m"), button("start-50", "start_50", "50m"),
+            button("start-100", "start_100", "100m"),
           },
         },
         button("cancel", "cancel_timer", "Cancel timer"),
