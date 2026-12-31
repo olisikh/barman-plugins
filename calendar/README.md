@@ -11,9 +11,9 @@ barman plugin install github:olisikh/barman-plugins/calendar
 | Key | Default | Description |
 | --- | --- | --- |
 | `format` | `%a %d %b %H:%M` | Lua `os.date` format string |
-| `icon` | `📅` | Icon text |
+| `icon` | SF Symbol `calendar` | Icon text, glyph string, or structured SF Symbol |
 
-The item defaults to a white foreground and 13pt text, with no plugin-specific item padding. Override its appearance with Barman item styles.
+The item defaults to a white foreground, 13pt text, and 2pt vertical / 6pt horizontal item padding. Override its appearance with Barman item styles.
 
 The plugin updates on Barman's `tick` event when the formatted date changes.
 

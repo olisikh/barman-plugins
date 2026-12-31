@@ -7,6 +7,12 @@ local expected = {
   { path = "volume/init.lua", id = "level", icon_size = 18 },
 }
 
+local function assert_default_padding(style, path)
+  assert(style.padding and style.padding.left == 6 and style.padding.right == 6
+    and style.padding.top == 2 and style.padding.bottom == 2,
+    path .. " declares its own 6pt horizontal and 2pt vertical padding")
+end
+
 for _, case in ipairs(expected) do
   local plugin = dofile(case.path)
   local found
@@ -17,12 +23,13 @@ for _, case in ipairs(expected) do
   assert(found.style.foreground == "#ffffff", case.path .. " defaults to white")
   assert(found.style.icon and found.style.icon.size == case.icon_size,
     case.path .. " declares its icon size at the plugin item")
+  assert_default_padding(found.style, case.path)
 end
 
 local keyboard = dofile("keyboard/init.lua")
 local volume = dofile("volume/init.lua")
-assert(keyboard.items[1].content.gap == 1, "keyboard keeps the incoming compact icon gap")
-assert(volume.items[1].content.gap == 1, "volume keeps the incoming compact icon gap")
+assert(keyboard.items[1].content.gap == 2, "keyboard keeps the standard SF Symbol icon gap")
+assert(volume.items[1].content.gap == 2, "volume keeps the standard SF Symbol icon gap")
 print("plugin style defaults passed")
 
 for _, case in ipairs({
@@ -38,4 +45,5 @@ for _, case in ipairs({
   end })
   assert(plugin.items[1].content.children[1].style.icon.font == "sketchybar-app-font",
     case.path .. " must select app font for named glyphs")
+  assert(plugin.items[1].content.gap == 0, case.path .. " named glyphs use the compact gap")
 end

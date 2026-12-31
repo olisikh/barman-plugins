@@ -5,4 +5,4 @@ entrypoint = "init.lua"
 
 [defaults]
 refresh_interval = 2
-icon = "⌨"
+icon = { kind = "sf_symbol", value = "keyboard.fill" }

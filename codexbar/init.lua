@@ -108,7 +108,7 @@ local item = {
   position = "right",
   visible = true,
   state = "normal",
-  style = { foreground = "#ffffff", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
+  style = { foreground = "#ffffff", padding = { left = 6, right = 6, top = 2, bottom = 2 }, font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
   states = {
     warning = { foreground = "#e0af68" },
     critical = { foreground = "#f7768e" },

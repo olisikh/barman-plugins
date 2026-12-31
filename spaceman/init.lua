@@ -133,6 +133,7 @@ local function make_item(sid, id, visible)
     state = "inactive",
     style = {
       foreground = "#ffffff",
+      padding = { left = 0, right = 0, top = 2, bottom = 2 },
       font = { name = "sketchybar-app-font", size = 13 },
       icon = { color = "#585b70", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
     },

@@ -78,6 +78,7 @@ item = {
   visible = true,
   style = {
     width = 68,
+    padding = { left = 6, right = 6, top = 2, bottom = 2 },
     font = { name = "JetBrainsMonoNF-Bold", size = 10 },
   },
 }

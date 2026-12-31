@@ -13,6 +13,7 @@ local item = {
   visible = true,
   state = "idle",
   classes = { "pomodoro" },
+  style = { padding = { left = 6, right = 6, top = 2, bottom = 2 } },
   menu = {
     { id = "start_5", title = "5 minutes" },
     { id = "start_15", title = "15 minutes" },

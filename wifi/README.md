@@ -12,7 +12,7 @@ barman plugin install github:olisikh/barman-plugins/wifi
 | --- | --- | --- |
 | `refresh_interval` | `2` | Seconds between rate samples |
 
-Appearance is provided by plugin item/node styles: online width `104`, offline width `34`, rate font JetBrainsMonoNF-Bold at size `10`, icon size `18`, and white foregrounds. Item padding is inherited from common item rules. Rates and the icon have stable named nodes (`upload`, `download`, and `wifi-icon`); the outer content row and rates column are `layout` and `rates`. The icon uses native SF Symbols.
+Appearance is provided by plugin item/node styles: online width `104`, offline width `34`, rate font JetBrainsMonoNF-Bold at size `10`, icon size `18`, and white foregrounds. Item padding defaults to 2pt vertical and 6pt horizontal. Rates and the icon have stable named nodes (`upload`, `download`, and `wifi-icon`); the outer content row and rates column are `layout` and `rates`. The icon uses native SF Symbols.
 
 ```toml
 [style."item[plugin=wifi]"]

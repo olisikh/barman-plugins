@@ -13,7 +13,7 @@ local plugin = dofile("init.lua")
 plugin.init(config, {cache_dir=cache, run=run})
 local item = plugin.items[1]
 assert(item.id == "utilization")
-assert(item.style.width == 68 and item.style.padding == nil)
+assert(item.style.width == 68 and item.style.padding.left == 6 and item.style.padding.right == 6 and item.style.padding.top == 2 and item.style.padding.bottom == 2)
 assert(item.content.id == "rows" and item.content.gap == 0)
 assert(item.content.children[1].id == "cpu")
 assert(item.content.children[1].style.foreground == "#ffffff")
