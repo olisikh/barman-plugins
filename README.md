@@ -64,6 +64,7 @@ Appearance keys previously placed under `[plugins.<id>]` no longer affect these 
 | Resources (CPU / memory) | `resources` |
 | Front app | `front-app` |
 | Keyboard layout | `keyboard` |
+| Pomodoro timer | [`pomodoro`](pomodoro/) |
 | Rex notifications | [`rex`](rex/) |
 | Spaceman workspaces | `spaceman` |
 | Spotify | `spotify` |
