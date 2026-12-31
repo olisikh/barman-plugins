@@ -20,7 +20,7 @@ local function expect(update, state)
   assert(content.type == "row" and content.align == "start")
   local icon, badge = content.children[1], content.children[2]
   assert(icon.type == "icon" and icon.icon == "\u{ec4b}")
-  assert(icon.style.width == 13 and icon.style.icon.font.name == "sketchybar-app-font")
+  assert(icon.style.width == 18 and icon.style.icon.font.name == "sketchybar-app-font")
   assert(badge.style.width == 5 and badge.style.height == 5)
   assert(badge.style.background == (state == "attention" and "#ff453a" or nil))
 end

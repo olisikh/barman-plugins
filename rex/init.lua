@@ -6,11 +6,11 @@ local function content(badged)
     type = "row",
     align = "start",
     children = {
-      -- The direct Rex glyph fits without the ligature's trailing space.
+      -- Reserve enough width for the Rex glyph at 13 points.
       {
         type = "icon",
         icon = "\u{ec4b}",
-        style = { width = 13, icon = { font = { name = "sketchybar-app-font", size = 13 } } },
+        style = { width = 18, icon = { font = { name = "sketchybar-app-font", size = 13 } } },
       },
       -- Reserve the dot's footprint even when clear so the bar doesn't shift.
       { type = "row", children = {}, style = badge },
