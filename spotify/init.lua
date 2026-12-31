@@ -18,23 +18,23 @@ local icon = {
   classes = { "app-icon" },
   content = { type = "icon", icon = ":spotify:" },
   visible = false,
-  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = app_icon_font } },
+  style = { foreground = "#ffffff", icon = { color = "#ffffff", font = app_icon_font } },
 }
 local prev = {
   id = "prev", position = "left", classes = { "control" }, content = { type = "icon", icon = "󰒮" }, visible = false,
-  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = control_font } },
+  style = { foreground = "#ffffff", icon = { color = "#ffffff", font = control_font } },
 }
 local play = {
   id = "play", position = "left", classes = { "control" }, content = { type = "icon", icon = "󰐊" }, visible = false,
-  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = control_font } },
+  style = { foreground = "#ffffff", icon = { color = "#ffffff", font = control_font } },
 }
 local next_item = {
   id = "next", position = "left", classes = { "control" }, content = { type = "icon", icon = "󰒭" }, visible = false,
-  style = { foreground = "#a6e3a1", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#a6e3a1", font = control_font } },
+  style = { foreground = "#ffffff", icon = { color = "#ffffff", font = control_font } },
 }
 local label = {
   id = "label", position = "left", content = { type = "text", text = "" }, visible = false,
-  style = { foreground = "#cdd6f4", padding = { left = 6, right = 6, top = 2, bottom = 2 }, font = label_font },
+  style = { foreground = "#ffffff", font = label_font },
 }
 
 local items = { icon, prev, play, next_item, label }
@@ -209,11 +209,11 @@ local function popup_button(id, action, symbol)
     action = action,
     icon = { kind = "sf_symbol", value = symbol },
     style = {
-      foreground = "#a6e3a1",
+      foreground = "#ffffff",
       background = "#313244",
       padding = { left = 8, right = 8, top = 4, bottom = 4 },
       border = { radius = 6 },
-      icon = { color = "#a6e3a1", size = 15 },
+      icon = { color = "#ffffff", size = 15 },
     },
     states = {
       hover = { background = "#45475a" },
@@ -270,7 +270,7 @@ local function build_popup()
               type = "text",
               id = "artist",
               text = current_artist or "",
-              style = { foreground = "#a6adc8", font = { name = "JetBrainsMonoNF-Bold", size = 12 } },
+              style = { foreground = "#ffffff", font = { name = "JetBrainsMonoNF-Bold", size = 12 } },
             },
             {
               type = "row",

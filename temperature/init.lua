@@ -21,7 +21,7 @@ local item = {
   position = "right",
   content = row_content(thermometer_icon, "--"),
   visible = true,
-  style = { foreground = "#f9e2af" },
+  style = { foreground = "#ffffff", font = { size = 13 }, icon = { size = 18 } },
 }
 
 local next_refresh = 0

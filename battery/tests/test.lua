@@ -13,8 +13,9 @@ end
 
 local plugin = dofile("init.lua")
 plugin.init({ refresh_interval = 60 }, { run = run })
-assert(plugin.items[1].style.foreground == "#7dcfff")
-assert(plugin.items[1].style.padding == 6)
+assert(plugin.items[1].style.foreground == "#ffffff")
+assert(plugin.items[1].style.font.size == 13)
+assert(plugin.items[1].style.padding == nil)
 
 local function tick()
   now = now + 61
@@ -32,6 +33,7 @@ local function expect(p, value, visible)
   available = visible ~= false
   tick()
   assert(icon_value() == value, "percent " .. p .. " expected " .. value .. ", got " .. tostring(icon_value()))
+  assert(plugin.items[1].style.icon.size == 18, "battery icon size survives state refreshes")
   if visible == false then
     assert(plugin.items[1].visible == false)
   else

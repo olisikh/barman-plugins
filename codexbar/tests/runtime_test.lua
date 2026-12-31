@@ -17,6 +17,7 @@ end
 local now = 100
 os.time = function() return now end
 local p = dofile(root .. "/init.lua")
+assert(p.items[1].style.foreground == "#ffffff")
 assert(p.items[1].content.children[1].id == "provider-icon")
 assert(p.items[1].content.children[2].id == "usage-lines")
 assert(p.items[1].content.children[2].state == "two_line")
@@ -27,7 +28,8 @@ local first = p.on_event({type="tick"})[1]
 assert(first.state == "warning")
 assert(first.content.children[1].id == "provider-icon")
 assert(first.content.children[1].style.icon.font.name == "CodexBar Provider Icons")
-assert(first.content.children[1].style.icon.size == 15)
+assert(first.content.children[1].style.icon.size == 18)
+
 assert(first.content.children[2].id == "usage-lines")
 assert(first.content.children[2].gap == 0)
 assert(first.content.children[2].state == "two_line")

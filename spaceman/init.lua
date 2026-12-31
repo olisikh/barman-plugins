@@ -108,8 +108,18 @@ local function row_content(icon, text)
     gap = 2,
     align = "center",
     children = {
-      { type = "icon", id = "workspace-number", icon = icon },
-      { type = "text", id = "workspace-apps", text = text },
+      {
+        type = "icon",
+        id = "workspace-number",
+        icon = icon,
+        style = { icon = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } } },
+      },
+      {
+        type = "text",
+        id = "workspace-apps",
+        text = text,
+        style = { font = { name = "sketchybar-app-font", size = 13 } },
+      },
     },
   }
 end
@@ -122,28 +132,24 @@ local function make_item(sid, id, visible)
     visible = visible ~= false,
     state = "inactive",
     style = {
-      foreground = "#585b70",
+      foreground = "#ffffff",
       font = { name = "sketchybar-app-font", size = 13 },
-      padding = { left = 0, right = 0, top = 2, bottom = 2 },
       icon = { color = "#585b70", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
     },
     states = {
       inactive = {
         foreground = settings.inactive_color,
         font = { name = "sketchybar-app-font", size = 13 },
-        padding = { left = 0, right = 0, top = 2, bottom = 2 },
         icon = { color = settings.inactive_color, font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
       },
       active = {
         foreground = settings.active_label_color,
         font = { name = "sketchybar-app-font", size = 13 },
-        padding = { left = 0, right = 0, top = 2, bottom = 2 },
         icon = { color = settings.active_color, font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
       },
       error = {
         foreground = settings.error_color or "#f7768e",
         font = { name = "sketchybar-app-font", size = 13 },
-        padding = { left = 0, right = 0, top = 2, bottom = 2 },
         icon = { color = settings.error_color or "#f7768e", font = { name = "JetBrainsMonoNF-Bold", size = 13 } },
       },
     },

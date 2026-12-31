@@ -26,7 +26,7 @@ CodexBar is polled on the configured interval. Provider cycling uses the last su
 | `codexbar_path` | auto-detected | Explicit CodexBar executable path |
 | `jq_path` | auto-detected | Explicit `jq` executable path |
 
-Appearance is controlled through Barman styles, not plugin settings. The item declares stable node IDs `provider-icon` and `usage-lines` (with `usage-line-1` and `usage-line-2` text nodes). The `usage-lines` node reports `one_line` or `two_line`, with defaults of 13pt and 10pt respectively. Override typography by node semantic state, for example:
+Appearance defaults are declared by the plugin and can be overridden through Barman styles. The item defaults to white, its provider icon is 18pt, and text uses 13pt/10pt depending on layout. Stable node IDs are `provider-icon` and `usage-lines` (with `usage-line-1` and `usage-line-2` text nodes). The `usage-lines` node reports `one_line` or `two_line`; override typography by node semantic state, for example:
 
 ```toml
 [style."item[plugin=codexbar] #usage-lines[state=one_line]"]
@@ -36,14 +36,14 @@ font = { name = "JetBrainsMonoNF-Bold", size = 15 }
 font = { name = "JetBrainsMonoNF-Bold", size = 11 }
 
 [style."item[plugin=codexbar] #provider-icon"]
-icon = { font = { name = "CodexBar Provider Icons" }, size = 15 }
+icon = { font = { name = "CodexBar Provider Icons" }, size = 18 }
 margin = { right = 5 }
 
 [style."item[plugin=codexbar] #usage-line-2"]
 margin = { top = 2 }
 
 [style."item[plugin=codexbar]"]
-foreground = "#a9b1d6"
+foreground = "#ffffff"
 ```
 
 The item reports `normal`, `warning`, `critical`, and `error` states. `warning` and `critical` remain semantic marker settings; colors and all typography/icon/spacing appearance belong in styles. Because a user base item `foreground` style is applied after plugin state defaults, it also overrides the plugin's warning/critical colors. Configure state colors explicitly in dotfiles when they should remain distinct:
