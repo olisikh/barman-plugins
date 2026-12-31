@@ -27,7 +27,7 @@ scroll_speed = 3
 scroll_step = 1
 ```
 
-Appearance is provided by Barman styles, not plugin configuration. Stable item IDs are `spotify.icon`, `spotify.prev`, `spotify.play`, `spotify.next`, and `spotify.label`. Playback controls declare the semantic class `control`, and the app icon declares `app-icon`. The popup node IDs are `popup_root`, `art`, `meta`, `title`, `artist`, `controls`, `prev`, `play`, and `next`. For example:
+Appearance is provided by Barman styles, not plugin configuration. Stable item IDs are `spotify.icon`, `spotify.prev`, `spotify.play`, `spotify.next`, and `spotify.label`. Playback controls declare the semantic class `control` and default to compact 1pt horizontal / 2pt vertical item padding. The app icon declares `app-icon` and defaults to 10pt left / 2pt right / 2pt vertical padding; the label keeps 6pt horizontal / 2pt vertical padding. The popup node IDs are `popup_root`, `art`, `meta`, `title`, `artist`, `controls`, `prev`, `play`, and `next`. For example:
 
 ```toml
 [style."item[plugin=spotify]#label"]
