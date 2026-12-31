@@ -43,8 +43,13 @@ assert(item.content.type == "row" and item.content.children[1].icon.value == "ci
 assert(timer_text(item) == "25:00")
 assert(item.popup.trigger == "hover" and item.popup.placement == "below")
 assert(item.popup.content.type == "column")
-assert(item.popup.content.children[2].children[1].action == "start_5")
-assert(item.popup.content.children[2].children[4].action == "start_50")
+local buttons = item.popup.content.children[2].children
+assert(#buttons == 3)
+for i, minutes in ipairs({ 25, 50, 100 }) do
+  assert(buttons[i].id == "start-" .. minutes and buttons[i].action == "start_" .. minutes)
+  assert(item.menu[i].id == "start_" .. minutes)
+end
+assert(#item.menu == 4 and item.menu[4].id == "cancel_timer")
 assert(item.popup.content.children[3].action == "cancel_timer")
 
 -- A bar click starts the default 25-minute focus timer and preserves the
@@ -96,12 +101,26 @@ assert(item.state == "idle" and timer_text(item) == "25:00")
 assert(not io.open(cache .. "/pomodoro.state", "r"))
 assert(#commands == count_before_cancel)
 
--- The active deadline survives a plugin reload through its private cache file.
-plugin.handlers.status.click({ button = 1, target = "start-15", action = "start_15" })
+-- A 100-minute session and its 20-minute break survive plugin reloads.
+plugin.handlers.status.click({ button = 1, target = "start-100", action = "start_100" })
 now, wall = now + 10, wall + 10
 local restored = load_plugin()
 local restored_item = find_item(restored, "status")
-assert(restored_item.state == "focus" and timer_text(restored_item) == "14:50")
+assert(restored_item.state == "focus" and timer_text(restored_item) == "99:50")
+now, wall = now + 5990, wall + 5990
+restored.on_event({ type = "tick" })
+assert(restored_item.state == "break" and timer_text(restored_item) == "20:00")
+restored = load_plugin()
+restored_item = find_item(restored, "status")
+assert(restored_item.state == "break" and timer_text(restored_item) == "20:00")
+restored.handlers.status.menu_action({ action = "cancel_timer" })
+
+-- A focus deadline also survives a reload before a long delay.
+restored.handlers.status.menu_action({ action = "start_25" })
+now, wall = now + 10, wall + 10
+restored = load_plugin()
+restored_item = find_item(restored, "status")
+assert(restored_item.state == "focus" and timer_text(restored_item) == "24:50")
 
 -- Invalid popup actions are ignored.
 local before = timer_text(restored_item)
@@ -109,7 +128,7 @@ restored.handlers.status.click({ button = 1, target = "unknown", action = "unkno
 assert(timer_text(restored_item) == before)
 
 -- A long delay transitions using the original deadline, not callback timing.
-now, wall = now + 1400, wall + 1400
+now, wall = now + 1800, wall + 1800
 local sounds_before = #commands
 restored.on_event({ type = "tick" })
 assert(restored_item.state == "idle" and #commands == sounds_before + 2)
@@ -129,12 +148,16 @@ assert(not io.open(cache .. "/pomodoro.state", "r"))
 -- All durations and the popup cancel are available without persistence.
 local no_cache = dofile(root .. "/init.lua")
 no_cache.init({}, { monotonic = function() return now end, run = context.run })
-for _, duration in ipairs({ 5, 15, 25, 50 }) do
+for _, duration in ipairs({ 25, 50, 100 }) do
   no_cache.handlers.status.click({ button = 1, action = "start_" .. duration })
   assert(find_item(no_cache, "status").state == "focus")
   assert(timer_text(find_item(no_cache, "status")) == string.format("%02d:00", duration))
 end
 no_cache.handlers.status.click({ button = 1, action = "cancel_timer" })
 assert(find_item(no_cache, "status").state == "idle")
+for _, duration in ipairs({ 5, 15 }) do
+  no_cache.handlers.status.menu_action({ action = "start_" .. duration })
+  assert(find_item(no_cache, "status").state == "idle")
+end
 
 print("Pomodoro plugin tests passed")
