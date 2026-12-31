@@ -18,19 +18,19 @@ local icon = {
   classes = { "app-icon" },
   content = { type = "icon", icon = ":spotify:" },
   visible = false,
-  style = { foreground = "#ffffff", padding = { left = 6, right = 6, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = app_icon_font } },
+  style = { foreground = "#ffffff", padding = { left = 10, right = 2, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = app_icon_font } },
 }
 local prev = {
   id = "prev", position = "left", classes = { "control" }, content = { type = "icon", icon = "󰒮" }, visible = false,
-  style = { foreground = "#ffffff", padding = { left = 6, right = 6, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = control_font } },
+  style = { foreground = "#ffffff", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = control_font } },
 }
 local play = {
   id = "play", position = "left", classes = { "control" }, content = { type = "icon", icon = "󰐊" }, visible = false,
-  style = { foreground = "#ffffff", padding = { left = 6, right = 6, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = control_font } },
+  style = { foreground = "#ffffff", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = control_font } },
 }
 local next_item = {
   id = "next", position = "left", classes = { "control" }, content = { type = "icon", icon = "󰒭" }, visible = false,
-  style = { foreground = "#ffffff", padding = { left = 6, right = 6, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = control_font } },
+  style = { foreground = "#ffffff", padding = { left = 1, right = 1, top = 2, bottom = 2 }, icon = { color = "#ffffff", font = control_font } },
 }
 local label = {
   id = "label", position = "left", content = { type = "text", text = "" }, visible = false,

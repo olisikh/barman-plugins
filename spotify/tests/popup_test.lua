@@ -92,7 +92,8 @@ assert(label.style.padding.left == 6 and label.style.padding.right == 6 and labe
 assert(item("icon").style.foreground == "#ffffff" and item("icon").style.icon.color == "#ffffff"
   and item("icon").style.icon.font.name == "sketchybar-app-font" and item("icon").style.icon.font.size == 15)
 assert(item("play").style.icon.font.name == "JetBrainsMonoNF-Bold" and item("play").style.icon.font.size == 16)
-assert(item("play").style.padding.left == 6 and item("play").style.padding.right == 6 and item("play").style.padding.top == 2 and item("play").style.padding.bottom == 2)
+assert(item("icon").style.padding.left == 10 and item("icon").style.padding.right == 2 and item("icon").style.padding.top == 2 and item("icon").style.padding.bottom == 2)
+assert(item("play").style.padding.left == 1 and item("play").style.padding.right == 1 and item("play").style.padding.top == 2 and item("play").style.padding.bottom == 2)
 assert(label.popup.style.background == "#1e1e2e" and label.popup.style.padding == 12 and label.popup.style.border.radius == 10)
 assert(label.popup.style.border.color == "#89b4fa" and label.popup.style.border.width == 1)
 assert(find_node(label.popup.content, "art").style.border.radius == 8)
