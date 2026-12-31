@@ -1,7 +1,7 @@
 local function row_content(icon, text)
   return {
     type = "row",
-    gap = 2,
+    gap = 1,
     align = "center",
     children = {
       { type = "icon", icon = icon },
