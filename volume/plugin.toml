@@ -6,6 +6,6 @@ entrypoint = "init.lua"
 [defaults]
 refresh_interval = 2
 low_threshold = 33
-icon_high = "🔊"
-icon_low = "🔉"
-icon_muted = "🔇"
+icon_high = { kind = "sf_symbol", value = "speaker.wave.2.fill" }
+icon_low = { kind = "sf_symbol", value = "speaker.wave.1.fill" }
+icon_muted = { kind = "sf_symbol", value = "speaker.slash.fill" }

@@ -190,7 +190,7 @@ item = {
   content = offline_content(),
   visible = true,
   state = "offline",
-  style = { width = 104, foreground = "#ffffff" },
+  style = { width = 104, foreground = "#ffffff", padding = { left = 6, right = 6, top = 2, bottom = 2 } },
   states = { online = { width = 104 }, offline = { width = 34 } },
 }
 

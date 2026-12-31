@@ -34,6 +34,8 @@ icon = { font = { name = "JetBrainsMonoNF-Bold", size = 13 } }
 font = { name = "sketchybar-app-font", size = 13 }
 ```
 
+Workspace items default to compact `left = 0` / `right = 0` / `top = 2` / `bottom = 2` item padding so adjacent workspaces stay tight; the separator keeps `left = 8` / `right = 8` padding. Override these with item styles when needed.
+
 The `inactive`, `active`, and `error` state styles are semantic markers supplied by the plugin. User base color overrides take precedence over plugin state colors; use matching user state overrides when different colors should remain visible. The workspace number and app-icon nodes can also be styled separately.
 
 Requires the `sketchybar-app-font` font for workspace app glyphs, a Barman host supporting item `display`, `spaceman` on `PATH`, and `jq` for reading status, runtime displays, and `workspace-state.json`. The plugin declares the app font directly on the `workspace-apps` node so it remains effective when a host applies generic item typography. Pinned checkouts can be reused offline.

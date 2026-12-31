@@ -5,4 +5,4 @@ entrypoint = "init.lua"
 
 [defaults]
 format = "%a %d %b %H:%M"
-icon = "📅"
+icon = { kind = "sf_symbol", value = "calendar" }

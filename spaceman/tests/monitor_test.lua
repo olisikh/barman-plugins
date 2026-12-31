@@ -116,7 +116,7 @@ assert(item("space-1").style.font.name == "sketchybar-app-font" and item("space-
   "workspace app icons retain the static font default, not plugin config")
 assert(item("space-1").style.icon.font.name == "JetBrainsMonoNF-Bold" and item("space-1").style.icon.font.size == 13,
   "workspace numbers retain the static font default, not plugin config")
-assert(item("space-1").style.padding == nil, "workspace items rely on common item padding")
+assert(item("space-1").style.padding.left == 0 and item("space-1").style.padding.right == 0 and item("space-1").style.padding.top == 2 and item("space-1").style.padding.bottom == 2, "workspace items own compact padding")
 assert(item("space-1").states.inactive.foreground == "#585b70" and item("space-1").states.inactive.icon.color == "#585b70")
 assert(item("space-1").states.active.font.size == 13 and item("space-1").states.active.padding == nil)
 assert(item("space-1").states.active.icon.color == "#f38ba8" and item("space-1").states.active.foreground == "#cdd6f4")

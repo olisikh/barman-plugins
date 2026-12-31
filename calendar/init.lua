@@ -3,7 +3,7 @@ local function row_content(icon, text)
   local app_font = type(glyph) == "string" and glyph:match("^:[%w_]+:$")
   return {
     type = "row",
-    gap = 2,
+    gap = app_font and 0 or 2,
     align = "center",
     children = {
       { type = "icon", icon = icon, style = app_font and { icon = { font = "sketchybar-app-font" } } or nil },
@@ -14,7 +14,7 @@ end
 
 local settings = {
   format = "%a %d %b %H:%M",
-  icon = "📅",
+  icon = { kind = "sf_symbol", value = "calendar" },
 }
 
 local item = {
@@ -22,7 +22,7 @@ local item = {
   position = "right",
   content = row_content(settings.icon, ""),
   visible = true,
-  style = { foreground = "#ffffff", font = { size = 13 }, icon = { size = 13 } },
+  style = { foreground = "#ffffff", padding = { left = 6, right = 6, top = 2, bottom = 2 }, font = { size = 13 }, icon = { size = 13 } },
 }
 
 local current_icon = settings.icon
@@ -46,7 +46,7 @@ end
 return {
   init = function(config)
     settings = config
-    current_icon = settings.icon or "📅"
+    current_icon = settings.icon or { kind = "sf_symbol", value = "calendar" }
     last_text = nil
     item.content = row_content(current_icon, "")
     refresh()

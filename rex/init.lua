@@ -24,6 +24,7 @@ local item = {
   content = content(false),
   visible = false,
   state = "closed",
+  style = { padding = { left = 6, right = 6, top = 2, bottom = 2 } },
   states = { unavailable = { foreground = "#9399b2" } },
   menu = { { id = "acknowledge", title = "Mark Rex activity seen" } },
 }

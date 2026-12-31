@@ -11,7 +11,7 @@ os.remove(cache .. "/wifi_last")
 local plugin = dofile("init.lua")
 plugin.init(config, {cache_dir=cache, run=run})
 local item = plugin.items[1]
-assert(item.style.width == 104 and item.style.padding == nil and item.style.foreground == "#ffffff")
+assert(item.style.width == 104 and item.style.padding.left == 6 and item.style.padding.right == 6 and item.style.padding.top == 2 and item.style.padding.bottom == 2 and item.style.foreground == "#ffffff")
 assert(item.states.offline.width == 34)
 assert(item.state == "online")
 assert(item.content.id == "layout" and item.content.gap == 0)

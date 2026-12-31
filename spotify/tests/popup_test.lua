@@ -88,11 +88,11 @@ assert(find_node(label.popup.content, "artist").id == "artist")
 assert(find_node(label.popup.content, "controls").id == "controls")
 assert(label.style.foreground == "#ffffff" and label.style.font.name == "JetBrainsMonoNF-Bold" and label.style.font.size == 13,
   "label defaults must retain static typography and color regardless of plugin config")
-assert(label.style.padding == nil)
+assert(label.style.padding.left == 6 and label.style.padding.right == 6 and label.style.padding.top == 2 and label.style.padding.bottom == 2)
 assert(item("icon").style.foreground == "#ffffff" and item("icon").style.icon.color == "#ffffff"
   and item("icon").style.icon.font.name == "sketchybar-app-font" and item("icon").style.icon.font.size == 15)
 assert(item("play").style.icon.font.name == "JetBrainsMonoNF-Bold" and item("play").style.icon.font.size == 16)
-assert(item("play").style.padding == nil)
+assert(item("play").style.padding.left == 6 and item("play").style.padding.right == 6 and item("play").style.padding.top == 2 and item("play").style.padding.bottom == 2)
 assert(label.popup.style.background == "#1e1e2e" and label.popup.style.padding == 12 and label.popup.style.border.radius == 10)
 assert(label.popup.style.border.color == "#89b4fa" and label.popup.style.border.width == 1)
 assert(find_node(label.popup.content, "art").style.border.radius == 8)

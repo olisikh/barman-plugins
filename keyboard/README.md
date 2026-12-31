@@ -11,9 +11,9 @@ barman plugin install github:olisikh/barman-plugins/keyboard
 | Key | Default | Description |
 | --- | --- | --- |
 | `refresh_interval` | `2` | Seconds between layout checks |
-| `icon` | `⌨` | Icon text |
+| `icon` | SF Symbol `keyboard.fill` | Icon text, glyph string, or structured SF Symbol |
 
-The item defaults to a white foreground and uses shared item padding. Override its appearance with Barman item styles.
+The item defaults to a white foreground, 18pt icons, and 2pt vertical / 6pt horizontal item padding. Override its appearance with Barman item styles.
 
 The plugin reads the selected keyboard layout from `com.apple.HIToolbox.AppleSelectedInputSources`, falling back to System Events when needed. Layout names are abbreviated using common mappings (`Polish` to `PL`, `U.S.` to `US`, and so on).
 
